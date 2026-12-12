@@ -534,7 +534,7 @@ class _Evaluator:
             return x
         return np.full(self.shape, float(x))
 
-    def eval(self, node: Node):
+    def compute(self, node: Node):
         if node in self._memo:
             return self._memo[node]
         if node.op == CONST:
@@ -545,7 +545,7 @@ class _Evaluator:
             spec = OPS.get(node.op)
             if spec is None:
                 raise DSLError(f"unknown operator {node.op!r}")
-            args = [self.eval(a) for a in node.args]
+            args = [self.compute(a) for a in node.args]
             if spec.kind != "elementwise":
                 args = [self._materialise(a) for a in args]
             if spec.windowed:
@@ -565,7 +565,7 @@ def evaluate(node_or_str: Union[Node, str], panel: Mapping[str, pd.DataFrame]) -
     node = parse(node_or_str)
     ev = _Evaluator(panel)
     with np.errstate(all="ignore"):
-        out = ev._materialise(ev.eval(node))
+        out = ev._materialise(ev.compute(node))
         out = _clean(np.asarray(out, dtype=float))
     return pd.DataFrame(out, index=ev.ref.index, columns=ev.ref.columns)
 
