@@ -1,87 +1,131 @@
-[run_experiment] synthetic_seed0: Panel(source='synthetic', 2500 days x 200 tickers, 2010-01-04..2019-08-02); splits train/valid/test = 1250/625/625 days; 3 arms x 2 worlds x 300 trials on 2 process(es)
-[run_experiment]   data random       300 trials, library 5, loop 48.6s + test session 73.9s
-[run_experiment]   data evolutionary 300 trials, library 5, loop 47.4s + test session 78.8s
-[run_experiment]   data agentic      300 trials, library 34, loop 114.9s + test session 77.0s
-[run_experiment]   null random       300 trials, library 5, loop 59.8s + test session 76.3s
-[run_experiment]   null evolutionary 300 trials, library 5, loop 41.2s + test session 55.7s
-[run_experiment]   null agentic      300 trials, library 4, loop 58.6s + test session 59.3s
+[run_experiment] synthetic_seed0: Panel(source='synthetic', 2500 days x 200 tickers, 2010-01-04..2019-08-02); splits train/valid/test = 1250/625/625 days (train: 252 warm-up + 998 scored); 3 arms x 2 worlds x 300 trials + 20 null draws x 2 searches on 4 process(es)
+[run_experiment]   null draws: 10/40 searches done (492s)
+[run_experiment]   null draws: 20/40 searches done (621s)
+[run_experiment]   null draws: 30/40 searches done (734s)
+[run_experiment]   null draws: 40/40 searches done (931s)
+[run_experiment]   data random       300 trials, library 5, loop 48.9s + test session 58.6s
+[run_experiment]   data evolutionary 300 trials, library 5, loop 67.2s + test session 108.8s
+[run_experiment]   data agentic      300 trials, library 42, loop 103.1s + test session 180.4s
+[run_experiment]   null random       300 trials, library 5, loop 50.0s + test session 58.3s
+[run_experiment]   null evolutionary 300 trials, library 5, loop 128.7s + test session 144.1s
+[run_experiment]   null agentic      300 trials, library 3, loop 182.2s + test session 142.0s
 
 === synthetic_seed0: synthetic | 2500 days x 200 tickers | budget 300 trials/arm | cost 5.0 bps | seed 0 ===
 splits: train 2010-01-04..2014-10-17 (1250d), valid 2014-10-20..2017-03-10 (625d), test 2017-03-13..2019-08-02 (625d)
+train scoring: first 252 train days are warm-up only; every trial is scored on the same 998 days; formulas needing more than 252 days of history are rejected unscored
 data caveat: n/a (synthetic; no entries or exits)
 null world: close-to-close returns permuted across tickers within each date.  LLM proposer in the agentic arm: inactive (no ANTHROPIC_API_KEY / SDK)
+null calibration: the random and the adaptive search were re-run on 20 further null draws; 'perm p' = share of null draws at least as extreme as the row's value, (1 + #)/(K + 1)
 
-A. Best in-sample trial (by TRAIN net Sharpe) and what happened to it
-   PSR = P[true SR > 0], no correction.  DSR = same after deflating for the N counted trials, with the
-   variance V of trial Sharpes taken (emp) across the ledger's trials, or (null) as 252/days of a
-   zero-skill strategy.  'luck' = expected best-of-N Sharpe when no trial has any skill.
-world arm           N  | SR train  valid   test | PSR(tr) | DSR emp-V  luck | DSR null-V  luck
-data  random        300 |   1.18   0.73   1.97 |   0.986 |     0.039   2.13 |      0.369   1.36
-data  evolutionary  300 |   3.87   4.21   3.14 |   1.000 |     0.004   5.09 |      1.000   1.34
-data  agentic       300 |   3.87   4.21   3.14 |   1.000 |     0.004   5.09 |      1.000   1.34
-null  random        300 |   0.78   0.65  -0.61 |   0.888 |     0.168   1.39 |      0.177   1.36
-null  evolutionary  300 |   1.12  -1.09  -0.01 |   0.992 |     0.000   2.65 |      0.296   1.37
-null  agentic       300 |   1.12  -1.09  -0.01 |   0.992 |     0.000   2.65 |      0.296   1.37
+A. Best in-sample trial = the ELIGIBLE trial with the largest TRAIN GROSS Sharpe, and what happened to it
+   One basis throughout: picked by gross Sharpe, PSR / DSR on its gross returns, V = variance of the gross
+   Sharpes of the eligible trials.  PSR = P[true SR > 0], no correction.  DSR deflates for the N counted
+   trials with (emp) that V or (null) V = 252 / scored days; 'luck' = the best-of-N Sharpe each predicts
+   for skill-less, independent, non-adaptive trials.  perm p needs none of those assumptions.
+   perm p: train = best-of-N train Sharpe vs the null draws; test = that trial's test Sharpe vs theirs.
+world arm           N  elig | gross SR train  valid   test | net SR train   test | PSR(tr) | DSR emp-V  luck | DSR null-V  luck | perm p train   test
+data  random        300  252 |           4.68   3.93   4.10 |         2.94   2.28 |   1.000 |     1.000   2.54 |      1.000   1.46 |        0.048  0.048
+data  evolutionary  300  286 |           4.73   4.32   3.98 |         3.15   2.42 |   1.000 |     0.000   6.74 |      1.000   1.46 |        0.048  0.048
+data  agentic       300  286 |           4.73   4.32   3.98 |         3.15   2.42 |   1.000 |     0.000   6.74 |      1.000   1.46 |        0.048  0.048
+null  random        300  252 |           1.70  -0.62  -0.04 |        -1.33  -2.83 |   1.000 |     0.494   1.71 |      0.686   1.46 |        0.095  0.619
+null  evolutionary  300  284 |           1.50   0.62   1.30 |        -1.20  -1.34 |   0.998 |     0.182   1.96 |      0.534   1.46 |        0.857  0.048
+null  agentic       300  284 |           1.50   0.62   1.30 |        -1.20  -1.34 |   0.998 |     0.182   1.96 |      0.534   1.46 |        0.857  0.048
 
 B. Search objective (rank-IC t-stat): best trial and top decile, train -> test
-world arm          | best t: train  valid   test | top-decile mean IC: train    test | rho(train,test) gross SR
-data  random       |          9.29   7.90   6.33 |                   0.0077  0.0065 |   0.29
-data  evolutionary |         15.25  10.41  11.34 |                   0.0264  0.0258 |   0.93
-data  agentic      |         15.25  10.41  11.34 |                   0.0264  0.0258 |   0.93
-null  random       |          3.98  -0.43   0.86 |                   0.0035  0.0003 |  -0.02
-null  evolutionary |          4.39  -0.24   0.92 |                   0.0075  0.0018 |   0.43
-null  agentic      |          4.39  -0.24   0.92 |                   0.0075  0.0018 |   0.43
+world arm          | best t: train  valid   test  perm p | top-decile mean IC: train    test | rho(train,test) gross SR
+data  random       |         11.57   9.36   8.83   0.048 |                   0.0109  0.0067 |   0.17
+data  evolutionary |         11.82   9.00   9.72   0.048 |                   0.0232  0.0241 |   0.89
+data  agentic      |         11.82   9.00   9.72   0.048 |                   0.0232  0.0241 |   0.89
+null  random       |          3.58  -0.43   0.86   0.048 |                   0.0052  0.0011 |   0.17
+null  evolutionary |          4.02   0.26   2.70   0.143 |                   0.0081  0.0063 |   0.53
+null  agentic      |          4.02   0.26   2.70   0.143 |                   0.0081  0.0063 |   0.53
 
-C. Selected library on TEST (equal-weight combination, net of costs) and multiple-testing counts
+C. Selected library on TEST (equal-weight combination)
    k = factors selected (eff = participation ratio of their correlation matrix).  CI = stationary block
-   bootstrap.  DSR = as if all N trials had been searched on the test window (null V).  PBO = CSCV over the
-   train returns of every trial.  'train sig' = trials with one-sided train IC p <= 5%, raw / after BH.
-world arm           k  eff | SR gross    net  [95% CI]        PSR    DSR   IC t | PBO gross/net | train sig raw/BH | test sig BH
-data  random         5  4.4 |     5.28   3.00  [  1.80,  4.11]  1.000  0.965   9.39 |    0.00   0.08 |        38 /  16 |    5
-data  evolutionary   5  1.1 |     5.12   3.18  [  2.03,  4.41]  1.000  0.982  11.10 |    0.00   0.00 |       222 / 220 |    5
-data  agentic       34  8.0 |     4.45   2.41  [  1.26,  3.58]  1.000  0.812   9.84 |    0.00   0.00 |       222 / 220 |   32
-null  random         5  3.0 |     0.30  -1.22  [ -2.39, -0.01]  0.028  0.000   1.22 |    0.49   0.12 |        15 /   1 |    0
-null  evolutionary   5  1.3 |     0.36  -0.39  [ -1.47,  0.64]  0.272  0.000   0.37 |    0.20   0.03 |       114 / 101 |    0
-null  agentic        4  2.7 |     0.37  -0.39  [ -1.65,  0.85]  0.273  0.000   1.71 |    0.20   0.03 |       114 / 101 |    0
+   bootstrap of the NET Sharpe; PSR on net returns (honest: test was not searched).  DSR = gross returns, as if
+   all N trials had been searched on the test window (null V).  perm p = test Sharpe vs the same
+   selection rule on the null draws (agentic: a null draw with an empty library counts as 'not as good').
+world arm           k  eff | SR gross    net  [95% CI net]    PSR    DSR   IC t | perm p gross    net
+data  random         5  3.0 |     4.72   1.82  [  0.69,  3.02]  0.998  1.000  10.83 |        0.048  0.048
+data  evolutionary   5  1.4 |     4.09   1.97  [  0.84,  3.20]  0.999  1.000  11.11 |        0.048  0.048
+data  agentic       42 12.6 |     5.09   3.01  [  1.95,  4.08]  1.000  1.000  11.11 |        0.048  0.048
+null  random         5  4.3 |    -0.12  -4.07  [ -5.39, -2.86]  0.000  0.001   1.23 |        0.571  0.952
+null  evolutionary   5  1.5 |     0.86  -1.96  [ -2.96, -0.95]  0.001  0.063   3.33 |        0.048  0.381
+null  agentic        3  1.7 |     0.77  -2.10  [ -3.27, -1.10]  0.000  0.047   2.47 |        0.048  0.476
 
-D. Textbook factors, no search (data): 2 of 12 significant on test raw, 1 after BH; equal-weight of all: test net SR -1.72 [-2.82, -0.51], gross 0.99
+D. Overfitting diagnostics and multiple testing on TRAIN
+   PBO CSCV = combinatorial cross-validation inside the train window; only interpretable for the random arm
+   (marked *: an adaptive search has seen every 'out-of-sample' block).  PBO hold = the train-best trial ranked
+   on blocks of the VALIDATION window (rank = its relative rank over the whole window; 0.5 = median).
+   'sig' = counted trials with one-sided train IC p <= 5%: raw (eff = independent bets among them) / BH /
+   Bonferroni.  dup = rank-identical signals (logged, free, not in N).  distinct = signals up to sign.
+world arm          | PBO CSCV  P(loss) | PBO hold  rank | sig raw   eff    BH  Bonf  perm p(raw) | test sig BH | dup distinct  N_eff
+data  random       |     0.00     0.00 |     0.00   1.00 |      53  12.2    17     9        0.048 |           5 |   5      296   43.2
+data  evolutionary |     0.00*    0.00 |     0.00   0.91 |     141  14.0   125   100        0.048 |           5 |  23      258   22.3
+data  agentic      |     0.00*    0.00 |     0.00   0.91 |     141  14.0   125   100        0.048 |          37 |  23      258   22.3
+null  random       |     0.32     0.32 |     0.60   0.11 |      27  11.2     0     0        0.048 |           0 |   5      296   55.6
+null  evolutionary |     0.54*    0.19 |     0.30   0.87 |     138   5.3   108    19        0.048 |           5 |  13      271   11.2
+null  agentic      |     0.54*    0.19 |     0.30   0.87 |     138   5.3   108    19        0.048 |           2 |  13      271   11.2
+
+E. Null calibration: the same search on 20 further null draws, median [min, max]
+   (every number in a null row above is ONE draw; these are the distributions it comes from)
+   random search:
+     best-of-N train gross Sharpe   1.33 [1.07, 1.75]   95th pct 1.66   -> on valid -0.10 [-0.92, 0.47], on test 0.09 [-0.51, 1.03]
+     best train IC t-stat           2.63 [2.19, 3.38]   95th pct 3.32
+     train-significant trials       raw 10 [3, 17] | BH 0 [0, 0] (non-zero in 0 of 20 draws) | Bonferroni 0 [0, 0] (non-zero in 0 of 20)
+     variance of gross trial Sharpes 0.238 [0.194, 0.308]   effective N 56 [54, 59]
+     PBO CSCV 0.51 [0.18, 0.86]   P(OOS loss) 0.51 [0.21, 0.77]
+     DSR of the best trial: emp-V 0.511 [0.249, 0.739] (> 0.95 in 0 of 20) | null-V 0.400 [0.221, 0.718] (> 0.95 in 0 of 20)
+     naive top-K library on test: gross SR -0.02 [-1.19, 1.23], net SR -2.95 [-4.20, -1.08]
+     12 textbook factors (no search), equal weight: test gross SR 0.16 [-0.65, 1.09]; factors significant on test (raw) 0 [0, 4]
+   adaptive search (evolutionary = agentic sequence):
+     best-of-N train gross Sharpe   1.71 [1.45, 2.12]   95th pct 2.04   -> on valid 0.12 [-1.16, 0.80], on test -0.06 [-1.54, 0.67]
+     best train IC t-stat           3.68 [2.78, 4.12]   95th pct 4.11
+     train-significant trials       raw 66 [37, 104] | BH 27 [0, 88] (non-zero in 16 of 20 draws) | Bonferroni 1 [0, 21] (non-zero in 12 of 20)
+     variance of gross trial Sharpes 0.489 [0.292, 1.112]   effective N 27 [13, 67]
+     PBO CSCV 0.26 [0.07, 0.62]   P(OOS loss) 0.20 [0.07, 0.55]
+     DSR of the best trial: emp-V 0.270 [0.022, 0.524] (> 0.95 in 0 of 20) | null-V 0.690 [0.493, 0.906] (> 0.95 in 0 of 20)
+     naive top-K library on test: gross SR -0.40 [-1.45, 0.71], net SR -3.45 [-6.69, 0.49]
+     agentic critic: factors accepted 2 [0, 7] (non-empty library in 18 of 20 draws); test gross SR of non-empty libraries -0.14 [-1.36, 0.58]
+
+F. Textbook factors, no search (data): 2 of 12 significant on test raw, 1 after BH; equal-weight of all: test net SR -1.73 [-2.82, -0.52], gross 0.98 (perm p vs the same composite on 20 null draws: 0.095)
    factor                  | IC t: train  valid   test | net SR: train  valid   test | turnover
-   short_term_reversal_5d  |        -0.89  -1.34   1.34 |          -2.37  -2.43  -1.08 |   0.33
+   short_term_reversal_5d  |        -1.90  -1.34   1.34 |          -2.65  -2.43  -1.08 |   0.33
    momentum_12_1           |        -1.42  -1.04  -0.95 |          -1.15  -1.20  -1.35 |   0.05
-   low_volatility_60d      |        -0.53  -1.19  -0.46 |          -0.42  -0.46  -0.99 |   0.03
-   volume_shock_5_60       |        17.21  13.12  12.60 |           4.95   4.58   4.47 |   0.22
-   amihud_illiquidity_21d  |        -1.17   1.02  -0.38 |          -0.71   0.02  -0.27 |   0.03
-   reversal_1d             |        -1.66  -0.34   0.18 |          -5.64  -4.71  -5.21 |   0.78
-   max_effect_21d          |        -1.37  -2.07   0.11 |          -1.05  -2.08  -0.65 |   0.07
-   high_52w_proximity      |        -1.04   0.68  -2.32 |          -0.90  -0.59  -1.87 |   0.07
-   price_volume_corr_10d   |        -1.57  -0.60   1.57 |          -2.41  -2.03  -0.76 |   0.29
-   zscore_reversal_20d     |        -1.55  -1.21   1.70 |          -2.61  -2.24  -1.36 |   0.28
-   intraday_position       |        -1.53  -0.08   0.68 |          -6.02  -5.28  -5.15 |   0.80
-   momentum_6_1            |        -1.71  -0.55  -1.75 |          -1.16  -1.00  -0.93 |   0.08
+   low_volatility_60d      |        -0.83  -1.19  -0.46 |          -0.49  -0.46  -0.99 |   0.03
+   volume_shock_5_60       |        16.02  13.12  12.60 |           4.92   4.58   4.47 |   0.22
+   amihud_illiquidity_21d  |        -1.32   1.02  -0.38 |          -0.89   0.02  -0.27 |   0.03
+   reversal_1d             |        -1.26  -0.34   0.18 |          -5.52  -4.71  -5.21 |   0.78
+   max_effect_21d          |        -1.68  -2.07   0.11 |          -1.12  -2.08  -0.65 |   0.07
+   high_52w_proximity      |        -1.01   0.68  -2.32 |          -0.89  -0.59  -1.87 |   0.07
+   price_volume_corr_10d   |        -1.50  -0.60   1.57 |          -2.43  -2.03  -0.76 |   0.29
+   zscore_reversal_20d     |        -2.33  -1.21   1.70 |          -2.86  -2.24  -1.36 |   0.28
+   intraday_position       |        -1.32  -0.08   0.68 |          -6.31  -5.28  -5.15 |   0.80
+   momentum_6_1            |        -1.70  -0.55  -1.75 |          -1.21  -1.00  -0.93 |   0.07
 
-D. Textbook factors, no search (null): 0 of 12 significant on test raw, 0 after BH; equal-weight of all: test net SR -3.06 [-4.31, -1.81], gross -0.27
+F. Textbook factors, no search (null): 0 of 12 significant on test raw, 0 after BH; equal-weight of all: test net SR -3.08 [-4.35, -1.84], gross -0.29 (perm p vs the same composite on 20 null draws: 0.714)
    factor                  | IC t: train  valid   test | net SR: train  valid   test | turnover
-   short_term_reversal_5d  |        -0.75  -0.44  -1.50 |          -2.48  -2.80  -2.79 |   0.34
+   short_term_reversal_5d  |        -0.53  -0.44  -1.50 |          -2.25  -2.80  -2.79 |   0.34
    momentum_12_1           |        -0.08  -0.55   0.82 |           0.25  -0.92   0.40 |   0.05
-   low_volatility_60d      |         2.86   0.91   0.90 |           1.02  -0.68   0.30 |   0.07
-   volume_shock_5_60       |        -0.60  -0.22  -0.52 |          -2.28  -1.73  -1.46 |   0.22
-   amihud_illiquidity_21d  |         0.06  -0.75  -0.72 |          -0.09  -0.30  -0.26 |   0.03
-   reversal_1d             |        -0.50   1.20  -0.97 |          -5.66  -5.36  -5.66 |   0.80
-   max_effect_21d          |         3.65  -0.43   1.10 |           0.87  -0.94   0.21 |   0.08
-   high_52w_proximity      |        -1.10  -0.85   0.65 |          -0.49  -0.67  -0.25 |   0.07
-   price_volume_corr_10d   |         1.16   0.64   1.56 |          -1.71  -1.93  -1.25 |   0.29
-   zscore_reversal_20d     |        -0.54  -0.40  -1.49 |          -2.05  -2.05  -2.85 |   0.27
-   intraday_position       |         0.95  -0.63   0.52 |          -4.82  -6.30  -4.81 |   0.80
-   momentum_6_1            |        -0.79  -0.53  -0.23 |          -0.63  -0.79  -1.39 |   0.08
+   low_volatility_60d      |         2.25   0.91   0.90 |           0.84  -0.68   0.30 |   0.07
+   volume_shock_5_60       |        -0.46  -0.22  -0.52 |          -2.14  -1.73  -1.46 |   0.22
+   amihud_illiquidity_21d  |        -0.14  -0.75  -0.72 |          -0.29  -0.30  -0.26 |   0.03
+   reversal_1d             |        -1.36   1.20  -0.97 |          -6.08  -5.36  -5.66 |   0.80
+   max_effect_21d          |         3.07  -0.43   1.10 |           0.88  -0.94   0.21 |   0.08
+   high_52w_proximity      |        -1.13  -0.85   0.65 |          -0.50  -0.67  -0.25 |   0.07
+   price_volume_corr_10d   |         1.54   0.64   1.56 |          -1.34  -1.93  -1.25 |   0.29
+   zscore_reversal_20d     |        -0.40  -0.40  -1.49 |          -1.90  -2.05  -2.85 |   0.27
+   intraday_position       |         0.89  -0.63   0.52 |          -4.65  -6.30  -4.81 |   0.80
+   momentum_6_1            |        -0.37  -0.53  -0.23 |          -0.31  -0.79  -1.39 |   0.08
 
-E. Planted signal: cs_zscore(log(div(ts_mean(volume, 5), ts_mean(volume, 60))))
-   data  IC t-stat train/valid/test: 17.21 / 13.12 / 12.60   net SR: 4.95 / 4.58 / 4.47
-   null  IC t-stat train/valid/test: -0.60 / -0.22 / -0.52   net SR: -2.28 / -1.73 / -1.46
-   random       recovered=True  first proxy at trial 156  proxy trials 3  library by corr with the planted signal: 2 strong (>=0.5), 3 partial (0.1-0.5), 0 false (<0.1)
-   evolutionary recovered=True  first proxy at trial 111  proxy trials 85  library by corr with the planted signal: 5 strong (>=0.5), 0 partial (0.1-0.5), 0 false (<0.1)
-   agentic      recovered=True  first proxy at trial 111  proxy trials 85  library by corr with the planted signal: 8 strong (>=0.5), 25 partial (0.1-0.5), 1 false (<0.1)
+G. Planted signal: cs_zscore(log(div(ts_mean(volume, 5), ts_mean(volume, 60))))
+   data  IC t-stat train/valid/test: 16.02 / 13.12 / 12.60   net SR: 4.92 / 4.58 / 4.47   gross SR: 6.52 / 6.20 / 6.03
+   null  IC t-stat train/valid/test: -0.46 / -0.22 / -0.52   net SR: -2.14 / -1.73 / -1.46   gross SR: -0.59 / -0.18 / 0.16
+   random       recovered=True  first proxy at trial 61  proxy trials 8  library by corr with the planted signal: 4 strong (>=0.5), 1 partial (0.1-0.5), 0 false (<0.1)
+   evolutionary recovered=True  first proxy at trial 29  proxy trials 63  library by corr with the planted signal: 5 strong (>=0.5), 0 partial (0.1-0.5), 0 false (<0.1)
+   agentic      recovered=True  first proxy at trial 29  proxy trials 63  library by corr with the planted signal: 8 strong (>=0.5), 30 partial (0.1-0.5), 4 false (<0.1)
 
 paired arms (evolutionary == agentic trial sequence): data=True, null=True
-runtime 434s
+runtime 931s
 
-[run_experiment] wrote results/synthetic_seed0_results.json and 3 figure(s) in 435s
+[run_experiment] wrote results/synthetic_seed0_results.json and 3 figure(s) in 932s
