@@ -69,6 +69,18 @@ My expectation is that regulation will reach agents through marketing claims and
 
 These are inferences from the gaps in the landscape. They are not sourced market sizes. "First 10 customers" describes who to approach, not existing buyers.
 
+**Update, 12 December 2026: all eight were tested afterwards, and none held up as a startup.** Openings 1 to 4 were checked as part of a wider ranking of startup ideas; openings 5 to 8 each got a research pass and a separate red-team pass. The same two things kept happening: the product already exists, free or funded, or the buyer will not pay an unknown outsider. The detailed evidence is kept outside this repository.
+
+- **1 and 2 (leakage audit, hypothesis ledger): dead as a company.** In-loop trial counting and look-ahead checks are already sold ([VARRD](https://raw.githubusercontent.com/varrdinc/varrd/HEAD/README.md)) and available in open-source tools, and a report signed on the user's own machine proves little to a third party. At most an open-source credibility project.
+- **3 (pre-trade control proxy): a feature, not a company.** It was not red-teamed, but three independent checks reached the same view: brokers and platforms are adding native agent limits, and open-source proxies exist.
+- **4 (buyer-paid evaluation): weak.** The checker's view was that the buyers are secretive, build in-house and have no budget line for it.
+- **5 (metering gateway): dead.** [viaNexus](https://vianexus.com/financial-data-mcp-server/) and [Dataline](https://aiweekly.co/alerts/dataline-raises-106m-to-expand-ai-agent-data-marketplace) already do this, [FactSet and Carbon Arc](https://finviz.com/news/420360/factset-integrates-alternative-data-and-expands-ai-ecosystem-through-partnership-with-carbon-arc) bring more than 60 alternative-data providers into one ecosystem, and per-call billing is free in several platforms. That fires the kill criterion written below.
+- **6 (crowding monitor): dead.** Numerai already returns a free pre-submission diagnostic that an outsider cannot match, and Quantpedia sells a uniqueness score against its strategy library.
+- **7 (trace observability): dead.** Free tools already diagnose trading agents from their traces, and the platforms named as first customers build their own monitoring.
+- **8 (paper replication): dead.** Papers With Backtest says it has recoded 5,042 published strategies and sells access, with data, for $300 a year.
+
+The eight openings are left below as first written, as a record of the inference. Read them as research or open-source project ideas, not as startup openings.
+
 **1. Leakage audit for LLM backtests.**
 - Why now: no vendor in the map markets protection against look-ahead from training data, while papers keep reporting agent alpha.
 - Wedge: an open benchmark plus a paid "contamination report" that re-runs a strategy with models whose knowledge cutoffs fall before and after the test window.
