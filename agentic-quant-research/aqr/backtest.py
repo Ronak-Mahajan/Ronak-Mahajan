@@ -14,7 +14,9 @@ So with ``delay=1, horizon=1`` the signal of day ``t`` is paired with
 ``close[t+2] / close[t+1] - 1``.
 
 Portfolio: dollar-neutral, equal-weight top-minus-bottom quantile; long leg
-sums to +1, short leg to -1 (gross 2).  For ``horizon > 1`` the book is the
+sums to +1, short leg to -1 (gross 2).  Ties at a quantile boundary share the
+remaining leg weight equally, so the book is a function of the signal VALUES
+only and never of the order of the ticker columns.  For ``horizon > 1`` the book is the
 average of the last ``horizon`` daily cohorts (Jegadeesh-Titman overlapping
 portfolios), so ``ls_returns`` is always a series of NON-overlapping daily
 returns and its Sharpe needs no overlap correction.
@@ -160,6 +162,17 @@ def forward_returns(panel: Mapping[str, pd.DataFrame], horizon: int = 1, delay: 
 
 
 def _weights_arr(S: np.ndarray, n_quantiles: int, min_assets: int) -> np.ndarray:
+    """Top-minus-bottom quantile weights, one row per signal date.
+
+    Each leg has ``k = n // n_quantiles`` slots of weight ``1 / k``.  Names are
+    ordered by signal value; a group of tied names that straddles the edge of
+    a leg shares the slots it overlaps equally (a group of ``g`` names that
+    overlaps ``m`` long slots gives each member ``m / (g * k)``).  Without ties
+    this is the plain equal-weight quantile book.  With mass ties (``sign(x)``,
+    short ``ts_rank`` windows) the old column-order tie-break built a static
+    "last tickers minus first tickers" book unrelated to the signal; now a tie
+    group lying in both legs nets to zero and the book shrinks instead.
+    """
     valid = np.isfinite(S)
     n = valid.sum(axis=1)
     k = n // n_quantiles
@@ -167,11 +180,19 @@ def _weights_arr(S: np.ndarray, n_quantiles: int, min_assets: int) -> np.ndarray
         hi = np.where(valid, S, -np.inf).max(axis=1)
         lo = np.where(valid, S, np.inf).min(axis=1)
     ok = (n >= min_assets) & (k >= 1) & (hi > lo)
-    ranks = pd.DataFrame(S, copy=False).rank(axis=1, method="first").to_numpy()
-    kk = np.where(ok, k, 1)[:, None]
-    long_ = (ranks > (n[:, None] - kk)) & ok[:, None]
-    short_ = (ranks <= kk) & ok[:, None]
-    return (long_.astype(float) - short_.astype(float)) / kk
+    df = pd.DataFrame(S, copy=False)
+    rmin = df.rank(axis=1, method="min").to_numpy()      # 1-based ascending rank of the tie group's first slot
+    rmax = df.rank(axis=1, method="max").to_numpy()      # ... and of its last slot
+    g = rmax - rmin + 1.0                                # tie-group size (NaN for missing names)
+    kk = np.where(ok, k, 1)[:, None].astype(float)
+    nn = n[:, None].astype(float)
+    with np.errstate(invalid="ignore"):
+        long_ = np.clip(kk - (nn - rmax), 0.0, g) / g    # share of the top-k slots held by each member
+        short_ = np.clip(kk - (rmin - 1.0), 0.0, g) / g  # share of the bottom-k slots
+    W = (long_ - short_) / kk
+    W[~valid] = 0.0
+    W[~ok] = 0.0
+    return W
 
 
 def long_short_weights(signal: pd.DataFrame, n_quantiles: int = 5, min_assets: int | None = None) -> pd.DataFrame:
@@ -179,8 +200,9 @@ def long_short_weights(signal: pd.DataFrame, n_quantiles: int = 5, min_assets: i
 
     Long leg sums to +1, short leg to -1.  Rows with fewer than ``min_assets``
     valid names (default ``2 * n_quantiles``) or a constant signal are all-zero.
-    Ties are broken by column order, so both legs always hold the same number
-    of names.
+    Ties at the edge of a leg share the remaining weight equally (never broken
+    by column order); a tie group that reaches into both legs nets out, so a
+    signal with mass ties gets a book smaller than gross 2.
     """
     if min_assets is None:
         min_assets = 2 * n_quantiles
@@ -242,9 +264,11 @@ def evaluate_factor(
     coverage         share of (date, ticker) cells with a close that also have
                      a finite signal
 
-    All values other than ``ls_returns`` are plain Python scalars.  With
-    ``return_series=True`` the dict also carries ``ic_series``,
-    ``rank_ic_series`` and ``ls_returns_gross``.
+    All values other than the return series are plain Python scalars.
+    ``ls_returns_gross`` (the same book before costs) is always included: the
+    selection-bias statistics are computed on gross returns, whose no-skill
+    distribution is centred on zero.  With ``return_series=True`` the dict
+    also carries ``ic_series`` and ``rank_ic_series``.
     """
     horizon = int(horizon)
     delay = int(delay)
@@ -308,12 +332,14 @@ def evaluate_factor(
         turnover = float(dH[first:].mean() / 4.0)
         legs = (H[first:] > 0).sum(axis=1)
         names_per_leg = float(legs[legs > 0].mean()) if (legs > 0).any() else 0.0
+        gross_exposure = float(np.abs(H[first:]).sum(axis=1).mean())
     else:
         net_s = np.array([], dtype=float)
         gross_s = np.array([], dtype=float)
         idx = dates[:0]
         turnover = float("nan")
         names_per_leg = 0.0
+        gross_exposure = 0.0
 
     ls_returns = pd.Series(net_s, index=idx, name="ls_returns")
     n_close = int(np.isfinite(C).sum())
@@ -325,6 +351,7 @@ def evaluate_factor(
         "rank_ic_ir": ric_ir,
         "ic_tstat_nw": ric_t,
         "ls_returns": ls_returns,
+        "ls_returns_gross": pd.Series(gross_s, index=idx, name="ls_returns_gross"),
         "ls_sharpe": _sharpe(net_s),
         "ls_sharpe_gross": _sharpe(gross_s),
         "turnover": turnover,
@@ -339,6 +366,7 @@ def evaluate_factor(
         "ls_ann_return_gross": float(gross_s.mean() * ANNUALIZATION) if gross_s.size else float("nan"),
         "ls_ann_vol": float(net_s.std(ddof=1) * math.sqrt(ANNUALIZATION)) if net_s.size > 1 else float("nan"),
         "names_per_leg": names_per_leg,
+        "gross_exposure": gross_exposure,      # mean sum of |weights|; 2 unless ties shrink the book
         "horizon": horizon,
         "delay": delay,
         "n_quantiles": n_quantiles,
@@ -347,5 +375,4 @@ def evaluate_factor(
     if return_series:
         out["ic_series"] = pd.Series(ic, index=dates, name="ic")
         out["rank_ic_series"] = pd.Series(ric, index=dates, name="rank_ic")
-        out["ls_returns_gross"] = pd.Series(gross_s, index=idx, name="ls_returns_gross")
     return out

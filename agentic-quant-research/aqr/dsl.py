@@ -19,6 +19,25 @@ verified bit-for-bit for every op in ``tests/test_dsl.py``.
 
 Windows are integer literals in ``[1, 252]``.  Non-finite intermediate values
 (division by ~0, log of ~0, overflow) become NaN after every op.
+
+Two static checks on a tree (no data needed)
+--------------------------------------------
+``lookback(node)``       how many rows BEFORE ``t`` the value at ``t`` needs.  The
+                         research loop reserves that many train rows as burn-in so
+                         that every trial is scored on the same dates.
+``is_scale_free(node)``  True iff the signal is unchanged when ONE ticker's whole
+                         price history is multiplied by a constant ``c`` and its
+                         volume history divided by ``c`` (what a stock split does
+                         to back-adjusted data).  Raw price / volume LEVELS in a
+                         split-adjusted file are divided / multiplied by split
+                         factors that were not known on the day, so a signal that
+                         compares levels ACROSS tickers (``cs_rank(close)``,
+                         ``neg(volume)``) has look-ahead.  Scale-free signals --
+                         returns, per-ticker ratios, ``ts_rank`` / ``ts_zscore`` /
+                         ``ts_corr`` of anything homogeneous, dollar volume
+                         ``mul(close, volume)`` -- equal what point-in-time data
+                         would give.  ``evaluate`` itself stays general; the
+                         generators below and the critic enforce the restriction.
 """
 
 from __future__ import annotations
@@ -48,6 +67,9 @@ __all__ = [
     "mutate",
     "crossover",
     "leaves_used",
+    "lookback",
+    "is_scale_free",
+    "admissible",
     "grammar_description",
 ]
 
@@ -291,8 +313,13 @@ def grammar_description() -> str:
     ]
     for s in OPS.values():
         lines.append(f"  {s.signature:<22} {s.doc}")
-    lines.append('Examples: "cs_rank(neg(ts_delta(close, 5)))", '
+    lines.append('Examples: "cs_rank(neg(div(ts_delta(close, 5), close)))", '
                  '"div(ts_mean(volume, 5), ts_mean(volume, 60))"')
+    lines.append("Signals must be SCALE-FREE per ticker: unchanged if one stock's prices are multiplied by c "
+                 "and its volumes divided by c (a split).  Raw price or volume levels may not be compared "
+                 "across stocks: use returns, ratios such as div(close, ts_mean(close, 20)), ts_rank / "
+                 "ts_zscore / ts_corr, log differences, or dollar volume mul(close, volume).")
+    lines.append(f"Total lookback (nested windows add up) must not exceed {MAX_WINDOW} days.")
     return "\n".join(lines)
 
 
@@ -495,6 +522,132 @@ def leaves_used(node: Union[Node, str]) -> set[str]:
 
 
 # --------------------------------------------------------------------------- #
+# Static analysis: lookback and split / scale invariance
+# --------------------------------------------------------------------------- #
+_PRICE_LEAVES = ("open", "high", "low", "close", "vwap_proxy")
+_ROLLING = ("ts_mean", "ts_std", "ts_sum", "ts_min", "ts_max", "ts_rank", "ts_zscore", "ts_corr")
+
+
+def lookback(node: Union[Node, str]) -> int:
+    """Rows strictly BEFORE ``t`` that the value at ``t`` depends on.
+
+    A bare price / volume leaf needs 0, ``returns`` needs 1, a trailing window
+    of ``d`` rows adds ``d - 1`` and ``ts_delay`` / ``ts_delta`` add ``d``.
+    If a panel has ``lookback(node)`` rows of history before ``t`` (and no
+    missing data), the value at ``t`` is defined.
+    """
+    if isinstance(node, str):
+        node = parse(node)
+    if node.op == CONST:
+        return 0
+    if node.op in LEAVES:
+        return 1 if node.op == "returns" else 0
+    inner = max((lookback(a) for a in node.args), default=0)
+    if node.op in _ROLLING:
+        return inner + int(node.window) - 1
+    if node.op in ("ts_delay", "ts_delta"):
+        return inner + int(node.window)
+    return inner
+
+
+def _scale_type(node: Node):
+    """How the output reacts when one ticker's prices are multiplied by ``c > 0``
+    and its volumes divided by ``c`` (a split in back-adjusted data).
+
+    ``("H", k)``  homogeneous: the output is multiplied by ``c ** k``
+    ``("A", k)``  additive:    the output is shifted by ``k * log(c)``
+    ``None``      neither (the scale leaks into the output in some other way)
+
+    ``("H", 0)`` and ``("A", 0)`` both mean invariant.  The rules are sufficient,
+    not necessary: a tree typed ``None`` might still be invariant by accident,
+    but a tree typed invariant always is (checked numerically in the tests).
+    """
+    op = node.op
+    if op == CONST or op == "returns":
+        return ("H", 0.0)
+    if op in _PRICE_LEAVES:
+        return ("H", 1.0)
+    if op == "volume":
+        return ("H", -1.0)
+    args = [_scale_type(a) for a in node.args]
+    if any(a is None for a in args):
+        return None
+
+    def additive(t):  # usable as "invariant plus k*log(c)"
+        return t[0] == "A" or t[1] == 0.0
+
+    def norm(kind, k):
+        return ("H", 0.0) if k == 0.0 else (kind, float(k))
+
+    if op in ("add", "sub"):
+        a, b = args
+        if a[0] == "H" and b[0] == "H" and a[1] == b[1]:
+            return a
+        if additive(a) and additive(b):
+            return norm("A", a[1] + b[1] if op == "add" else a[1] - b[1])
+        return None
+    if op in ("mul", "div"):
+        a, b = args
+        if a[0] == "H" and b[0] == "H":
+            return norm("H", a[1] + b[1] if op == "mul" else a[1] - b[1])
+        # a log-type quantity may only be scaled by a numeric constant
+        na, nb = node.args
+        if a[0] == "A" and nb.op == CONST and (op == "mul" or nb.value != 0):
+            return norm("A", a[1] * nb.value if op == "mul" else a[1] / nb.value)
+        if op == "mul" and b[0] == "A" and na.op == CONST:
+            return norm("A", b[1] * na.value)
+        return None
+    (a,) = args[:1]
+    if op == "neg":
+        return norm(a[0], -a[1]) if a[0] == "A" else a
+    if op == "abs":
+        return a if a[0] == "H" else None
+    if op == "sign":
+        return ("H", 0.0) if a[0] == "H" else None
+    if op == "log":
+        return norm("A", a[1]) if a[0] == "H" else None
+    if op in ("ts_mean", "ts_min", "ts_max", "ts_delay"):
+        return a
+    if op == "ts_sum":
+        return a if a[0] == "H" else norm("A", a[1] * int(node.window))
+    if op in ("ts_std", "ts_delta"):
+        return a if a[0] == "H" else ("H", 0.0)       # a constant shift cancels
+    if op in ("ts_rank", "ts_zscore", "ts_corr"):
+        return ("H", 0.0)                              # invariant to c**k > 0 and to shifts
+    if op in ("cs_rank", "cs_zscore", "cs_demean"):
+        return ("H", 0.0) if a[1] == 0.0 else None     # comparing levels across tickers
+    return None  # pragma: no cover - every op is handled above
+
+
+def is_scale_free(node: Union[Node, str]) -> bool:
+    """True iff the signal does not depend on any ticker's price / volume scale.
+
+    Precisely: the output is unchanged when one ticker's open / high / low /
+    close are multiplied by ``c > 0`` and its volume is divided by ``c`` over
+    its whole history.  That is the transformation relating a split-adjusted
+    file to what was observable on the day, so a scale-free signal computed on
+    back-adjusted data equals the point-in-time signal (see module docstring).
+    """
+    if isinstance(node, str):
+        node = parse(node)
+    t = _scale_type(node)
+    return t is not None and t[1] == 0.0
+
+
+def admissible(node: Union[Node, str], scale_free: bool = True,
+               max_lookback: Union[int, None] = MAX_WINDOW) -> bool:
+    """Search-space filter used by the generators: references data, is
+    scale-free (if required) and needs at most ``max_lookback`` rows of history."""
+    if isinstance(node, str):
+        node = parse(node)
+    if not leaves_used(node):
+        return False
+    if scale_free and not is_scale_free(node):
+        return False
+    return max_lookback is None or lookback(node) <= int(max_lookback)
+
+
+# --------------------------------------------------------------------------- #
 # Evaluation
 # --------------------------------------------------------------------------- #
 def _reference_frame(panel: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
@@ -656,20 +809,27 @@ def _grow(rng, max_depth: int) -> Node:
                 _rand_window(rng, "ts_corr"))
 
 
-def random_expr(rng=None, max_depth: int = 3) -> Node:
+def random_expr(rng=None, max_depth: int = 3, *, scale_free: bool = True,
+                max_lookback: Union[int, None] = MAX_WINDOW) -> Node:
     """Sample a random, grammatically valid expression of depth <= ``max_depth``.
 
     ``rng`` may be a ``numpy.random.Generator``, a ``random.Random``, an int
     seed or ``None``.  The tree always references at least one data field.
+
+    By default the draw is restricted (by rejection) to the admissible search
+    space: scale-free signals (see :func:`is_scale_free`) whose lookback is at
+    most ``max_lookback`` rows.  Pass ``scale_free=False, max_lookback=None``
+    for the unrestricted grammar.
     """
     rng = _as_rng(rng)
     max_depth = max(int(max_depth), 0)
-    node = _grow(rng, max_depth)
-    for _ in range(20):
-        if node.args or max_depth == 0:
-            break
+    for _ in range(500):
         node = _grow(rng, max_depth)
-    return node
+        if not node.args and max_depth > 0:
+            continue                      # a bare leaf only when nothing deeper is allowed
+        if admissible(node, scale_free, max_lookback):
+            return node
+    return Node("returns")                # always admissible (lookback 1)
 
 
 def _paths(node: Node, prefix: tuple = ()) -> Iterator[tuple]:
@@ -753,26 +913,34 @@ def _mutate_once(node: Node, rng) -> Node:
     return _replace(node, p, random_expr(rng, 2))
 
 
-def mutate(node: Union[Node, str], rng=None) -> Node:
+def mutate(node: Union[Node, str], rng=None, *, scale_free: bool = True,
+           max_lookback: Union[int, None] = MAX_WINDOW) -> Node:
     """Return a mutated copy (window / operator / leaf / subtree / wrap / hoist).
 
     The result is always a valid expression that references at least one data
-    field, differs from the input where possible, and has complexity
-    <= ``_MAX_SEARCH_COMPLEXITY``.
+    field, differs from the input where possible, has complexity
+    <= ``_MAX_SEARCH_COMPLEXITY`` and is admissible (scale-free, lookback
+    <= ``max_lookback``; see :func:`admissible`).  If no admissible mutant is
+    found a fresh random expression is returned.
     """
     node = parse(node)
     rng = _as_rng(rng)
     base = to_str(node)
-    for _ in range(25):
+    for _ in range(60):
         cand = _mutate_once(node, rng)
-        if (to_str(cand) != base and leaves_used(cand)
-                and complexity(cand) <= _MAX_SEARCH_COMPLEXITY):
+        if (to_str(cand) != base and complexity(cand) <= _MAX_SEARCH_COMPLEXITY
+                and admissible(cand, scale_free, max_lookback)):
             return cand
-    return random_expr(rng, 2)
+    return random_expr(rng, 2, scale_free=scale_free, max_lookback=max_lookback)
 
 
-def crossover(a: Union[Node, str], b: Union[Node, str], rng=None) -> Node:
-    """Replace a random subtree of ``a`` with a random subtree of ``b``."""
+def crossover(a: Union[Node, str], b: Union[Node, str], rng=None, *, scale_free: bool = True,
+              max_lookback: Union[int, None] = MAX_WINDOW) -> Node:
+    """Replace a random subtree of ``a`` with a random subtree of ``b``.
+
+    The child is admissible (see :func:`admissible`); if none is found, an
+    admissible parent (or, failing that, a fresh random expression) is returned.
+    """
     a = parse(a)
     b = parse(b)
     rng = _as_rng(rng)
@@ -780,10 +948,13 @@ def crossover(a: Union[Node, str], b: Union[Node, str], rng=None) -> Node:
     pb = list(_paths(b))
     # prefer grafting below the root of ``a`` so that the child keeps part of ``a``
     inner_a = [p for p in pa if p] or pa
-    for _ in range(25):
+    for _ in range(60):
         p = _choice(rng, inner_a)
         donor = _get(b, _choice(rng, pb))
         child = _replace(a, p, donor)
-        if leaves_used(child) and complexity(child) <= _MAX_SEARCH_COMPLEXITY:
+        if complexity(child) <= _MAX_SEARCH_COMPLEXITY and admissible(child, scale_free, max_lookback):
             return child
-    return a
+    for parent in (a, b):
+        if admissible(parent, scale_free, max_lookback):
+            return parent
+    return random_expr(rng, 2, scale_free=scale_free, max_lookback=max_lookback)
