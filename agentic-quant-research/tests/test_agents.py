@@ -161,11 +161,23 @@ def test_critic_syntax_gates():
     assert not v and v.stage == "parse" and node is None and "unparsable" in v.reason
     assert c.check_syntax("")[0].stage == "parse"
     assert c.check_syntax("foo(close, 5)")[0].stage == "parse"           # unknown op
-    v, node, canon, cx = c.check_syntax("cs_rank(neg(ts_delta(close, 5)))")
+    v, node, canon, cx = c.check_syntax("cs_rank(neg(ts_delta(log(close), 5)))")
     assert v and canon == dsl.to_str(dsl.parse(canon)) and cx <= 5
     big = "add(add(add(close, open), add(high, low)), add(add(volume, returns), add(close, open)))"
     v, _, _, cx = c.check_syntax(big)
     assert not v and v.stage == "complexity" and cx > 5
+    # scale gate: a signal that depends on a price / volume LEVEL is rejected before any backtest
+    v, node, canon, cx = c.check_syntax("cs_rank(neg(ts_delta(close, 5)))")
+    assert not v and v.stage == "scale" and "scale-free" in v.reason and node is not None
+    assert Critic(max_complexity=5, require_scale_free=False).check_syntax("cs_rank(neg(ts_delta(close, 5)))")[0]
+    # lookback gate: the critic's own limit and the caller's (the loop's burn-in); the tighter one wins
+    mom = "div(ts_delay(close, 21), ts_delay(close, 252))"
+    assert c.check_syntax(mom)[0] and dsl.lookback(mom) == 252
+    v = c.check_syntax(mom, max_lookback=180)[0]
+    assert not v and v.stage == "lookback" and "252" in v.reason
+    assert Critic(max_lookback=100).check_syntax(mom)[0].stage == "lookback"
+    assert Critic(max_lookback=100).check_syntax("ts_mean(returns, 100)", max_lookback=252)[0]
+    assert {"require_scale_free", "max_lookback"} <= set(c.config())
 
 
 def test_critic_train_and_valid_gates():
@@ -419,51 +431,80 @@ def test_warmup_signals_are_causal():
 def test_loop_records_every_trial_and_respects_budget(tmp_path):
     dsl, ef = _real()
     train, valid, test = split(make_panel(600, 50, seed=1, planted=0.6))
-    exprs = ["ts_mean(volume, 5)",            # genuinely predictive on this panel
+    good = "div(volume, ts_mean(volume, 20))"
+    exprs = [good,                            # genuinely predictive on this panel
              "not ( valid",                   # unparsable
-             "ts_mean(volume, 5)",            # exact duplicate
-             "ts_mean(volume,5)",             # duplicate after canonicalisation
-             "ts_mean(volume, 6)",            # redundant with the first -> corr gate
-             "neg(ts_mean(volume, 5))",       # significantly negative -> tstat gate (one-sided)
-             "ts_delta(close, 3)",            # noise
-             "div(ts_delay(close, 21), ts_delay(close, 252))",   # needs 252d: low coverage on 360 train days
+             good,                            # exact duplicate
+             "div(volume,ts_mean(volume,20))",          # duplicate after canonicalisation
+             f"cs_rank({good})",              # same cross-sectional ranks -> the same portfolio: not a new trial
+             "div(volume, ts_mean(volume, 21))",        # redundant with the first -> corr gate
+             f"neg({good})",                  # mirror image: a real trial, significantly negative -> tstat gate
+             "ts_delta(log(close), 3)",       # noise
+             "div(ts_delay(close, 21), ts_delay(close, 252))",   # needs 252 days of history, burn-in is 180
+             "ts_mean(volume, 5)",            # depends on the volume LEVEL -> scale gate
              "add(add(add(close, open), add(high, low)), add(add(volume, returns), add(close, open)))"]
     seen_cb = []
     led = TrialLedger(str(tmp_path / "ledger.jsonl"))
     loop = ResearchLoop(train, valid, [ListProposer(exprs)], critic=Critic(max_complexity=10, min_tstat=2.0),
                         budget=50, seed=0, ledger=led, on_trial=seen_cb.append)
+    assert loop.burn_in == 180 and loop.n_train_eval == 180          # min(252, half of the 360 train rows)
     res = loop.run()
     by_expr = {}
     for t in led.trials:
         by_expr.setdefault(t.expr, t)
     assert len(led.trials) == len(exprs) == len(seen_cb)                 # EVERY proposal is in the ledger
     assert res.stopped == "proposers_exhausted"
-    assert by_expr["ts_mean(volume, 5)"].accepted and by_expr["ts_mean(volume, 5)"].stage == "accepted"
+    assert by_expr[good].accepted and by_expr[good].stage == "accepted"
     assert by_expr["not ( valid"].stage == "parse" and by_expr["not ( valid"].metrics_train is None
     assert [t.stage for t in led.trials[2:4]] == ["duplicate", "duplicate"]
-    assert by_expr["ts_mean(volume, 6)"].stage == "corr" and by_expr["ts_mean(volume, 6)"].max_corr > 0.7
-    assert by_expr["neg(ts_mean(volume, 5))"].stage == "tstat"
-    assert by_expr["neg(ts_mean(volume, 5))"].train("ic_tstat_nw") < -2
-    assert by_expr["ts_delta(close, 3)"].stage in ("tstat", "valid")
-    assert by_expr["div(ts_delay(close, 21), ts_delay(close, 252))"].stage == "coverage"
+    dup = by_expr[f"cs_rank({good})"]
+    assert dup.stage == "duplicate_signal" and dup.same_signal_as == by_expr[good].trial_id
+    assert dup.metrics_train is None and dup.is_duplicate
+    assert by_expr["div(volume, ts_mean(volume, 21))"].stage == "corr"
+    assert by_expr["div(volume, ts_mean(volume, 21))"].max_corr > 0.7
+    mirror = by_expr[f"neg({good})"]
+    assert mirror.stage == "tstat" and mirror.train("ic_tstat_nw") < -2
+    assert mirror.mirror_of == by_expr[good].trial_id and not mirror.is_duplicate
+    assert by_expr["ts_delta(log(close), 3)"].stage in ("tstat", "valid")
+    lb = by_expr["div(ts_delay(close, 21), ts_delay(close, 252))"]
+    assert lb.stage == "lookback" and lb.metrics_train is None       # rejected BEFORE a backtest, not scored on 7 days
+    assert by_expr["ts_mean(volume, 5)"].stage == "scale" and by_expr["ts_mean(volume, 5)"].metrics_train is None
     assert by_expr[exprs[-1]].stage == "complexity" and by_expr[exprs[-1]].metrics_train is None
-    assert led.n_trials == len(exprs) - 2 and led.n_records == len(exprs)
-    assert res.library.exprs == ["ts_mean(volume, 5)"] and res.n_accepted == 1
+    assert led.n_trials == len(exprs) - 3 and led.n_records == len(exprs)
+    assert led.n_signal_duplicates == 1 and led.n_mirrors == 1
+    assert res.library.exprs == [good] and res.n_accepted == 1
     # validation is consulted only for trials that pass every train gate
     assert led.n_valid_looks == sum(1 for t in led.trials if t.stage in ("accepted", "valid"))
-    assert by_expr["ts_mean(volume, 6)"].metrics_valid is None
-    # trial returns kept for every backtested trial (PBO input)
-    assert res.trial_returns_train.shape[1] == led.n_evaluated
+    assert by_expr["div(volume, ts_mean(volume, 21))"].metrics_valid is None
+    # every backtested trial is scored on the SAME window: the train rows after the burn-in
+    scored = train["close"].index[180:]
+    assert led.n_evaluated == 4 == led.n_eligible
+    for t in led.trials:
+        if t.evaluated:
+            assert 170 <= t.train("n_days") <= 180
+    assert res.trial_returns_train.index.isin(scored).all()
+    # trial returns kept for every backtested trial, net and gross (PBO / deflation input)
+    assert res.trial_returns_train.shape[1] == led.n_evaluated == res.trial_returns_train_gross.shape[1]
     # on disk: one JSON line per trial + loop events
     recs = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()]
     assert sum(r["type"] == "trial" for r in recs) == len(exprs)
     assert {r["event"] for r in recs if r["type"] == "event"} == {"loop_start", "loop_end"}
+    start = next(r for r in recs if r.get("event") == "loop_start")
+    assert start["burn_in"] == 180 and start["train_scored_days"] == 180
+    assert start["eligibility"] == {"min_coverage": 0.5, "min_days": 90}
+    # the eligibility rule travels with the file: a re-loaded ledger measures V over the same pool
+    again = TrialLedger.load(str(tmp_path / "ledger.jsonl"))
+    assert (again.min_coverage, again.min_days, again.n_eligible) == (0.5, 90, 4)
+    assert again.sharpe_variance("train", "ls_sharpe_gross") == pytest.approx(
+        led.sharpe_variance("train", "ls_sharpe_gross"))
 
     budget_loop = ResearchLoop(train, valid, [RandomGrammarProposer(seed=1), EvolutionaryProposer(seed=2)],
                                budget=23, round_size=10)
     r2 = budget_loop.run()
     assert r2.ledger.n_trials == 23 and r2.stopped == "budget"
     assert {t.proposer for t in r2.ledger.trials} == {"random", "evolutionary"}
+    # the built-in proposers only emit admissible formulas: nothing is wasted on the scale / lookback gates
+    assert not [t for t in r2.ledger.trials if t.stage in ("scale", "lookback", "parse")]
 
 
 def test_loop_survives_broken_and_empty_proposers(monkeypatch):
@@ -500,19 +541,30 @@ def test_final_evaluation_touches_test_once_and_reports_raw_vs_deflated():
     with pytest.raises(RuntimeError, match="already been evaluated"):
         final_evaluation(res.library, test, res.ledger)
     assert rep["n_trials"] == 60 == res.ledger.n_trials and rep["n_accepted"] == len(res.library)
+    # ONE basis for the deflation: the best trial is picked by GROSS Sharpe among eligible trials, its PSR / DSR
+    # use its GROSS returns, and the benchmark uses the variance of the eligible trials' GROSS Sharpes
+    elig = res.ledger.eligible_trials()
+    V = float(np.var([t.train("ls_sharpe_gross") for t in elig], ddof=1))
+    assert rep["deflation"]["basis"] == "gross" and rep["n_eligible"] == len(elig) <= res.ledger.n_evaluated
+    assert rep["var_trial_sharpes_train"] == pytest.approx(V)
     assert rep["var_trial_sharpes_train"] == pytest.approx(res.ledger.sharpe_variance("train", "ls_sharpe_gross"))
-    assert rep["expected_max_sharpe_null_train"] == pytest.approx(
-        S.expected_max_sharpe(60, rep["var_trial_sharpes_train"]))
+    assert rep["expected_max_sharpe_null_train"] == pytest.approx(S.expected_max_sharpe(60, V))
     best = rep["best_in_sample_trial"]
+    assert best["basis"] == "gross"
+    assert best["train_sharpe"] == pytest.approx(max(t.train("ls_sharpe_gross") for t in elig))
+    assert best["train_sharpe"] == best["train_sharpe_gross"] >= best["train_sharpe_net"]
     assert best["train_dsr"] <= best["train_psr"]            # deflation can only lower confidence
-    ls = res.trial_returns_train[best["trial_id"]].dropna()
-    assert best["train_dsr"] == pytest.approx(S.deflated_sharpe(ls, 60, rep["var_trial_sharpes_train"]))
+    ls = res.trial_returns_train_gross[best["trial_id"]].dropna()
+    assert S.sharpe(ls) == pytest.approx(best["train_sharpe"])
+    assert best["train_psr"] == pytest.approx(S.probabilistic_sharpe(ls, 0.0))
+    assert best["train_dsr"] == pytest.approx(S.deflated_sharpe(ls, 60, V))
     c = rep["combined"]
     assert set(c) >= {"weights", "train", "valid", "test", "sharpe_haircut_train_to_test"}
     assert sum(c["weights"].values()) == pytest.approx(1.0)
-    for k in ("sharpe", "psr", "dsr", "sharpe_ci95", "n_days", "ic_tstat_nw", "turnover"):
+    for k in ("sharpe", "psr", "dsr", "sharpe_ci95", "n_days", "ic_tstat_nw", "turnover", "sharpe_gross", "psr_gross"):
         assert k in c["test"]
-    assert c["test"]["dsr"] <= c["test"]["psr"] + 1e-12
+    assert c["test"]["dsr_basis"] == "gross" and c["test"]["sharpe_gross"] >= c["test"]["sharpe"]
+    assert c["test"]["dsr"] <= c["test"]["psr_gross"] + 1e-12   # same (gross) series, higher benchmark
     assert c["test"]["sharpe_ci95"][0] <= c["test"]["sharpe"] <= c["test"]["sharpe_ci95"][1]
     assert len(rep["factors"]) == len(res.library)
     f0 = rep["factors"][0]

@@ -120,7 +120,7 @@ def test_dsl_and_backtest_contract(synth):
             "turnover", "max_drawdown", "n_days", "coverage"} <= set(m)
     assert isinstance(m["ls_returns"], pd.Series) and m["ls_sharpe_gross"] >= m["ls_sharpe"]
     assert m["ic_tstat_nw"] > 4                                  # the planted signal is there
-    json.dumps({k: v for k, v in m.items() if k != "ls_returns"}, allow_nan=True)
+    json.dumps({k: v for k, v in m.items() if not isinstance(v, pd.Series)}, allow_nan=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -139,7 +139,8 @@ def test_loop_ledger_and_single_test_look(synth, tmp_path):
     # EVERY trial is in the append-only file, rejected ones included
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     trials = [r for r in rows if r.get("type") != "event"]
-    assert led.n_trials == 40 == sum(1 for r in trials if r.get("stage") != "duplicate")
+    # exact repeats and rank-identical signals are logged but are not new trials
+    assert led.n_trials == 40 == sum(1 for r in trials if r.get("stage") not in ("duplicate", "duplicate_signal"))
     assert len(trials) == led.n_records and any(not r["accepted"] for r in trials)
     assert isinstance(res.library, FactorLibrary) and len(res.library) == sum(r["accepted"] for r in trials)
     assert all({"expr", "accepted", "reason", "round", "proposer"} <= set(r) for r in trials)

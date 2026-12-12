@@ -46,6 +46,7 @@ __all__ = [
     "min_track_record_length",
     "effective_n_trials",
     "pbo_cscv",
+    "pbo_holdout",
     "newey_west_tstat",
     "tstat_to_pvalue",
     "benjamini_hochberg",
@@ -189,7 +190,8 @@ def expected_max_sharpe(n_trials: int, var_sharpe: float, mean_sharpe: float = 0
     return float(mean_sharpe + math.sqrt(v) * z)
 
 
-def deflated_sharpe(returns, n_trials: int, var_trial_sharpes: float, periods_per_year: int = 252) -> float:
+def deflated_sharpe(returns, n_trials: int, var_trial_sharpes: float, periods_per_year: int = 252,
+                    mean_trial_sharpes: float = 0.0) -> float:
     """Deflated Sharpe Ratio (Bailey & Lopez de Prado 2014).
 
     DSR = PSR(SR_0) where SR_0 = E[max Sharpe of ``n_trials`` skill-less trials]
@@ -199,8 +201,23 @@ def deflated_sharpe(returns, n_trials: int, var_trial_sharpes: float, periods_pe
 
     ``var_trial_sharpes`` must be the variance of ANNUALIZED trial Sharpes
     measured on a sample comparable to ``returns``.
+
+    Use ONE basis for everything that goes in: if ``returns`` are gross of
+    costs, the trial must have been picked by gross Sharpe and
+    ``var_trial_sharpes`` must be the variance of gross trial Sharpes (whose
+    no-skill mean is zero, as the formula assumes).  Net-of-cost Sharpes of
+    random formulas are centred well below zero and spread out by turnover
+    differences, so a net return series compared with a zero-mean benchmark
+    built from gross (or net) variances is not this statistic.  For a net
+    basis pass ``mean_trial_sharpes`` = the mean net trial Sharpe.
+
+    Calibration caveats: the expected-maximum formula assumes ``n_trials``
+    independent trials.  It is conservative for correlated trials and too
+    lenient for ADAPTIVE search (hill-climbing pushes the best-of-N above the
+    iid maximum); calibrate against null runs of the actual search when that
+    matters.
     """
-    sr0 = expected_max_sharpe(n_trials, var_trial_sharpes)
+    sr0 = expected_max_sharpe(n_trials, var_trial_sharpes, mean_trial_sharpes)
     return probabilistic_sharpe(returns, sr_benchmark=sr0, periods_per_year=periods_per_year)
 
 
@@ -238,12 +255,29 @@ def min_track_record_length(returns, sr_benchmark: float = 0.0, confidence: floa
     return 1.0 + (1.0 - skew * sr + (kurt - 1.0) / 4.0 * sr * sr) * (z / (sr - sr_star)) ** 2
 
 
-def effective_n_trials(returns_matrix, n_trials: Optional[int] = None) -> float:
-    """Effective number of independent trials given average pairwise correlation
-    rho of trial returns:  N_eff = rho + (1 - rho) * N  (Bailey & LdP 2014, sec. 4).
+def effective_n_trials(returns_matrix, n_trials: Optional[int] = None, method: str = "eigen") -> float:
+    """Effective number of independent trials behind a (T x M) matrix of trial returns.
 
-    ``returns_matrix`` is (T x M) trial returns.  ``n_trials`` defaults to M;
-    pass the ledger count when some trials have no return series.
+    ``method="eigen"`` (default): the participation ratio of the correlation
+    matrix C of the trial returns,
+
+        N_eff = (sum lambda_i)^2 / sum lambda_i^2 = M^2 / sum_ij c_ij^2,
+
+    with the sampling noise of the off-diagonal terms removed (independent
+    series of length T have E[c_ij^2] = 1/(T-1), which would otherwise make M
+    independent trials look like fewer).  It depends on SQUARED correlations,
+    so a strategy and its sign-flipped copy count as one trial: M clones (or
+    M/2 clones and their negations) give 1, M independent trials give ~M.
+
+    ``method="avg_corr"``: N_eff = rho + (1 - rho) * N with rho the average
+    pairwise correlation (Bailey & Lopez de Prado 2014, sec. 4).  Kept for
+    reference; sign-flipped clones cancel in the average, so a family of
+    mirrored copies looks fully independent.
+
+    ``n_trials`` (default M) rescales the answer when only M of the N counted
+    trials have a return series: N_eff * N / M for "eigen" (the unscored
+    trials are assumed to be as redundant as the scored ones), N in the
+    formula for "avg_corr".
     """
     m = _as_matrix(returns_matrix)
     with warnings.catch_warnings():
@@ -258,9 +292,18 @@ def effective_n_trials(returns_matrix, n_trials: Optional[int] = None) -> float:
     else:  # pragma: no cover
         c = np.corrcoef(np.nan_to_num(m), rowvar=False)
     iu = np.triu_indices(k, 1)
-    rho = float(np.nanmean(c[iu]))
-    rho = min(max(rho, 0.0), 1.0)
-    return float(rho + (1.0 - rho) * n)
+    if method in ("avg_corr", "average"):
+        rho = float(np.nanmean(c[iu]))
+        rho = min(max(rho, 0.0), 1.0)
+        return float(rho + (1.0 - rho) * n)
+    if method != "eigen":
+        raise ValueError(f"unknown method {method!r}; use 'eigen' or 'avg_corr'")
+    c2 = np.nan_to_num(c[iu]) ** 2
+    t_eff = int(np.isfinite(m).any(axis=1).sum())
+    noise = 1.0 / max(t_eff - 1, 1)                       # E[c^2] of two independent series
+    off = max(2.0 * float(np.sum(c2 - noise)), 0.0)       # sum over i != j, noise removed
+    n_eff = k * k / (k + off)
+    return float(min(max(n_eff, 1.0), k) * n / k)
 
 
 # --------------------------------------------------------------------------- #
@@ -325,6 +368,12 @@ def pbo_cscv(returns_matrix, n_splits: int = 10, periods_per_year: int = 252) ->
     PBO = share of splits with logit <= 0, i.e. the IS winner is at or below
     the OOS median.  ~0.5 for pure noise, -> 0 when a strategy truly dominates.
 
+    Only interpretable for a FIXED set of strategies.  If the columns were
+    produced by an adaptive search over this same window (later trials bred
+    from earlier winners), every "out-of-sample" block was seen by the search
+    and PBO is biased towards "not overfit" -- use :func:`pbo_holdout` with a
+    window the search never saw.
+
     Returns a :class:`PBOResult` (a float subclass carrying the logits etc.).
     NaN returns are treated as 0 (flat) so strategies stay comparable.
     """
@@ -378,6 +427,74 @@ def pbo_cscv(returns_matrix, n_splits: int = 10, periods_per_year: int = 252) ->
     return PBOResult(pbo, logits=logits_a, n_combinations=len(logits), n_strategies=n, n_splits=s,
                      oos_rank_of_is_best=np.asarray(ranks), is_oos_slope=slope,
                      prob_oos_loss=float(np.mean(oos_a < 0.0)))
+
+
+def pbo_holdout(is_returns, oos_returns, n_blocks: int = 10, periods_per_year: int = 252) -> PBOResult:
+    """Backtest-overfitting check on a window the search never saw.
+
+    CSCV (:func:`pbo_cscv`) takes its out-of-sample blocks from the same
+    window the strategies were computed on.  That is fine for a fixed list of
+    strategies, but an ADAPTIVE search (hill-climbing, an LLM reading a ledger)
+    breeds clones of whatever was lucky on that whole window; the clones rank
+    high in every half of it, and CSCV reports a reassuringly low PBO for pure
+    noise.  Here the selection uses all of ``is_returns`` (T_is x N, what the
+    search optimised) and the scoring uses ``oos_returns`` (T_oos x N, same
+    columns, a later window that never fed back into the search):
+
+    * the strategy with the best in-sample Sharpe is picked once;
+    * the OOS window is cut into ``n_blocks`` contiguous blocks; in each block
+      the pick's relative rank w among all N strategies gives a logit
+      log(w / (1 - w));
+    * the result is the share of blocks with logit <= 0 (pick at or below the
+      OOS median).  ~0.5 for noise whether or not the search was adaptive,
+      -> 0 when the pick is genuinely better.
+
+    It is one pick scored on a handful of blocks, so it is noisy; read it next
+    to ``oos_rank_full`` (relative rank of the pick over the whole OOS window)
+    and ``oos_sharpe_full``.  ``prob_oos_loss`` is the share of blocks in which
+    the pick's OOS Sharpe is negative.
+    """
+    a = _as_matrix(is_returns)
+    b = _as_matrix(oos_returns)
+    a = np.where(np.isfinite(a), a, 0.0)
+    b = np.where(np.isfinite(b), b, 0.0)
+    n = a.shape[1]
+    nb = int(n_blocks)
+    if b.shape[1] != n:
+        raise ValueError("is_returns and oos_returns must have the same strategies (columns)")
+    if n < 2 or nb < 1 or a.shape[0] < 3 or b.shape[0] < 2 * nb:
+        return PBOResult(float("nan"), logits=np.array([]), n_combinations=0, n_strategies=n, n_splits=nb,
+                         oos_rank_of_is_best=np.array([]), is_oos_slope=float("nan"),
+                         prob_oos_loss=float("nan"), is_best=-1, oos_rank_full=float("nan"),
+                         oos_sharpe_full=float("nan"), is_sharpe=float("nan"))
+
+    def _sr(x):
+        sd = x.std(axis=0, ddof=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(sd > 0, x.mean(axis=0) / np.where(sd > 0, sd, 1.0), 0.0) * math.sqrt(periods_per_year)
+
+    def _rel_rank(sr, j):
+        below = float(np.sum(sr < sr[j]))
+        ties = float(np.sum(sr == sr[j]))                   # includes itself
+        return (below + (ties + 1.0) / 2.0) / (n + 1.0)
+
+    sr_is = _sr(a)
+    best = int(np.argmax(sr_is))
+    edges = np.linspace(0, b.shape[0], nb + 1).astype(int)
+    logits, ranks, oos_best = [], [], []
+    for i in range(nb):
+        sr = _sr(b[edges[i]:edges[i + 1]])
+        w = _rel_rank(sr, best)
+        ranks.append(w)
+        logits.append(math.log(w / (1.0 - w)))
+        oos_best.append(sr[best])
+    sr_full = _sr(b)
+    logits_a, oos_a = np.asarray(logits), np.asarray(oos_best)
+    return PBOResult(float(np.mean(logits_a <= 0.0)), logits=logits_a, n_combinations=nb, n_strategies=n,
+                     n_splits=nb, oos_rank_of_is_best=np.asarray(ranks), is_oos_slope=float("nan"),
+                     prob_oos_loss=float(np.mean(oos_a < 0.0)), is_best=best,
+                     oos_rank_full=_rel_rank(sr_full, best), oos_sharpe_full=float(sr_full[best]),
+                     is_sharpe=float(sr_is[best]))
 
 
 # --------------------------------------------------------------------------- #

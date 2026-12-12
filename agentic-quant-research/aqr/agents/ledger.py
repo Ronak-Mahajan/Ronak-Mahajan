@@ -33,11 +33,23 @@ class TrialLedger:
         trials from earlier sessions on the same data keep counting, which is
         the honest thing.  ``"fresh"`` starts a new ledger; an existing file is
         *rotated* to ``<path>.<unix-time>.bak`` (never deleted).
+    min_coverage, min_days : the ELIGIBILITY rule (see :meth:`is_eligible`).
+        Every statistic that describes "the trials" as a population - the
+        variance V of trial Sharpes, the best in-sample trial - is computed
+        over eligible trials only, the same pool a selection rule may pick
+        from.  A formula with a 7-day backtest has a Sharpe of +-9 by chance;
+        letting it into V or naming it "the best trial" would let one
+        degenerate backtest set the deflation benchmark for the whole search.
+        The research loop overwrites both from its critic and train window and
+        records them in its ``loop_start`` event.
     """
 
-    def __init__(self, path: Optional[str] = None, mode: str = "append"):
+    def __init__(self, path: Optional[str] = None, mode: str = "append", min_coverage: float = 0.5,
+                 min_days: int = 20):
         if mode not in ("append", "fresh"):
             raise ValueError("mode must be 'append' or 'fresh'")
+        self.min_coverage = float(min_coverage)
+        self.min_days = int(min_days)
         self.path = os.fspath(path) if path is not None else None
         self.trials: list[Trial] = []
         self.events: list[dict] = []
@@ -66,6 +78,10 @@ class TrialLedger:
                     continue  # torn last line after a crash; never fatal
                 if rec.get("type") == "event":
                     self.events.append(rec)
+                    elig = rec.get("eligibility") if rec.get("event") == "loop_start" else None
+                    if isinstance(elig, dict):          # the rule the loop used travels with the file
+                        self.min_coverage = float(elig.get("min_coverage", self.min_coverage))
+                        self.min_days = int(elig.get("min_days", self.min_days))
                 else:
                     t = Trial.from_record(rec)
                     self.trials.append(t)
@@ -138,8 +154,9 @@ class TrialLedger:
 
     @property
     def n_trials(self) -> int:
-        """Number of distinct trials = every proposal except exact re-proposals
-        of an expression already in the ledger.  Unparsable / too-complex /
+        """Number of distinct trials = every proposal except re-proposals of an
+        expression already in the ledger and formulas whose train signal is
+        rank-identical to an earlier trial's.  Unparsable / too-complex /
         rejected proposals all count: this is deliberately conservative and is
         the N that feeds :func:`aqr.stats.deflated_sharpe`."""
         return sum(1 for t in self.trials if not t.is_duplicate)
@@ -162,25 +179,74 @@ class TrialLedger:
     def accepted(self) -> list[Trial]:
         return [t for t in self.trials if t.accepted]
 
+    # ---------------------------------------------------------- eligibility --
+    _FINITE_KEYS = ("ls_sharpe", "ls_sharpe_gross", "ic_tstat_nw")
+
+    def is_eligible(self, t: Trial) -> bool:
+        """Can this trial be selected, and does it count in population statistics?
+
+        Backtested on train, not a duplicate, signal coverage >= ``min_coverage``,
+        at least ``min_days`` daily returns, and finite Sharpe / t-stat.  This is
+        the one definition used by the naive selection rules, by ``best_trial``
+        and by ``sharpe_variance``.
+        """
+        if not t.evaluated or t.is_duplicate:
+            return False
+        if not t.train("coverage", 0.0) >= self.min_coverage or not t.train("n_days", 0.0) >= self.min_days:
+            return False
+        m = t.metrics_train
+        return all(math.isfinite(metric(m, k)) for k in self._FINITE_KEYS if k in m)
+
+    def eligible_trials(self) -> list[Trial]:
+        return [t for t in self.trials if self.is_eligible(t)]
+
+    @property
+    def n_eligible(self) -> int:
+        return sum(1 for t in self.trials if self.is_eligible(t))
+
+    @property
+    def n_signal_duplicates(self) -> int:
+        """Proposals whose train signal was rank-identical to an earlier trial (not counted in N)."""
+        return sum(1 for t in self.trials if t.stage == "duplicate_signal")
+
+    @property
+    def n_mirrors(self) -> int:
+        """Counted trials whose signal is the exact negation of an earlier one."""
+        return sum(1 for t in self.trials if not t.is_duplicate and t.mirror_of is not None)
+
+    @property
+    def n_distinct_signals(self) -> int:
+        """Backtested trials that are distinct up to sign (mirrored pairs count once)."""
+        return sum(1 for t in self.trials if t.evaluated and not t.is_duplicate and t.mirror_of is None)
+
     # ------------------------------------------------------- deflation input --
-    def trial_sharpes(self, split: str = "train", key: str = "ls_sharpe") -> np.ndarray:
-        """Finite Sharpe ratios (annualized, as produced by the backtest) of all
-        evaluated trials on ``split``."""
+    def _pool(self, eligible_only: bool) -> list[Trial]:
+        return self.eligible_trials() if eligible_only else [t for t in self.trials if not t.is_duplicate]
+
+    def trial_sharpes(self, split: str = "train", key: str = "ls_sharpe", eligible_only: bool = True) -> np.ndarray:
+        """Finite Sharpe ratios (annualized, as produced by the backtest) on
+        ``split`` of the ELIGIBLE trials (``eligible_only=False``: of every
+        backtested trial, including ones scored on a handful of days)."""
         attr = "metrics_train" if split == "train" else "metrics_valid"
-        vals = [metric(getattr(t, attr), key) for t in self.trials]
+        vals = [metric(getattr(t, attr), key) for t in self._pool(eligible_only)]
         a = np.asarray(vals, dtype=float)
         return a[np.isfinite(a)]
 
-    def sharpe_variance(self, split: str = "train", key: str = "ls_sharpe") -> float:
-        """Cross-trial variance of Sharpe ratios - V in the DSR formula.
-        NaN with fewer than 2 evaluated trials."""
-        s = self.trial_sharpes(split, key)
+    def sharpe_variance(self, split: str = "train", key: str = "ls_sharpe", eligible_only: bool = True) -> float:
+        """Cross-trial variance of Sharpe ratios over eligible trials - V in the
+        DSR formula.  NaN with fewer than 2 such trials."""
+        s = self.trial_sharpes(split, key, eligible_only)
         return float(np.var(s, ddof=1)) if s.size >= 2 else float("nan")
 
-    def best_trial(self, key: str = "ls_sharpe", split: str = "train") -> Optional[Trial]:
+    def sharpe_mean(self, split: str = "train", key: str = "ls_sharpe", eligible_only: bool = True) -> float:
+        s = self.trial_sharpes(split, key, eligible_only)
+        return float(np.mean(s)) if s.size else float("nan")
+
+    def best_trial(self, key: str = "ls_sharpe", split: str = "train", eligible_only: bool = True) -> Optional[Trial]:
+        """The eligible trial with the largest ``key`` on ``split`` (None if there is none)."""
         attr = "metrics_train" if split == "train" else "metrics_valid"
         best, best_v = None, -math.inf
-        for t in self.trials:
+        for t in self._pool(eligible_only):
             v = metric(getattr(t, attr), key)
             if math.isfinite(v) and v > best_v:
                 best, best_v = t, v
@@ -200,6 +266,10 @@ class TrialLedger:
             "n_records": self.n_records,
             "n_trials": self.n_trials,
             "n_evaluated": self.n_evaluated,
+            "n_eligible": self.n_eligible,
+            "n_signal_duplicates": self.n_signal_duplicates,
+            "n_mirrors": self.n_mirrors,
+            "n_distinct_signals": self.n_distinct_signals,
             "n_valid_looks": self.n_valid_looks,
             "n_accepted": self.n_accepted,
             "by_stage": dict(stages),
@@ -216,7 +286,8 @@ class TrialLedger:
         for t in self.trials:
             row = {"trial_id": t.trial_id, "round": t.round, "proposer": t.proposer, "expr": t.expr,
                    "canonical": t.canonical, "complexity": t.complexity, "accepted": t.accepted,
-                   "stage": t.stage, "reason": t.reason, "max_corr": t.max_corr}
+                   "stage": t.stage, "reason": t.reason, "max_corr": t.max_corr,
+                   "same_signal_as": t.same_signal_as, "mirror_of": t.mirror_of}
             for prefix, m in (("train_", t.metrics_train), ("valid_", t.metrics_valid)):
                 if m:
                     for k, v in m.items():

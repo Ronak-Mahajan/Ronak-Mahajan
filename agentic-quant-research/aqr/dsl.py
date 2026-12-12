@@ -79,6 +79,7 @@ LEAVES = ("open", "high", "low", "close", "volume", "returns", "vwap_proxy")
 CONST = "const"
 
 _EPS = 1e-12
+_REL_TOL = 1e-6  # a rolling std below this fraction of the window's mean |x| is rounding residue
 _MAX_EXPR_LEN = 4000
 _MAX_PARSE_DEPTH = 64
 _MAX_SEARCH_COMPLEXITY = 40  # mutate / crossover never return bigger trees
@@ -162,10 +163,29 @@ def _ts_sum(x, d):
     return _rolling(x, d).sum().to_numpy()
 
 
+def _rolling_std(x, d):
+    """Trailing sample std with the floating-point residue of the online
+    algorithm removed.
+
+    pandas updates the rolling variance incrementally; after a large value
+    leaves the window, a window that is now CONSTANT can report a std of
+    ~1e-8 * |x| instead of 0.  Dividing by that (``ts_zscore``) or ranking it
+    turns rounding noise into a "signal" that changes with the units of the
+    input.  Anything below ``_REL_TOL`` times the window's mean |x| is
+    indistinguishable from that residue and is set to exactly 0.  The
+    threshold is relative, so it does not depend on the scale of ``x``.
+    """
+    r = _rolling(x, d)
+    sd = r.std(ddof=1).to_numpy()
+    scale = _rolling(np.abs(x), d).mean().to_numpy()
+    with np.errstate(invalid="ignore"):
+        return np.where(sd <= _REL_TOL * scale, 0.0, sd)   # NaN stays NaN
+
+
 def _ts_std(x, d):
     if d < 2:
         return np.full_like(x, np.nan)
-    return _rolling(x, d).std(ddof=1).to_numpy()
+    return _rolling_std(x, d)
 
 
 def _ts_min(x, d):
@@ -195,10 +215,9 @@ def _ts_delta(x, d):
 def _ts_zscore(x, d):
     if d < 2:
         return np.full_like(x, np.nan)
-    r = _rolling(x, d)
-    m = r.mean().to_numpy()
-    s = r.std(ddof=1).to_numpy()
-    ok = s > _EPS
+    m = _rolling(x, d).mean().to_numpy()
+    s = _rolling_std(x, d)
+    ok = s > 0.0          # a (numerically) constant window has no z-score
     return np.where(ok, (x - m) / np.where(ok, s, 1.0), np.nan)
 
 

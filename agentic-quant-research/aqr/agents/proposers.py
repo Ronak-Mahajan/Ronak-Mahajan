@@ -6,9 +6,17 @@
 * :class:`LLMProposer`            - Claude reads the ledger summary and proposes
                                     expressions (no-op without credentials)
 
-All proposers see the whole ledger but only ever use TRAIN metrics; every
-expression they emit is counted as a trial by the orchestrator whatever
-happens to it.
+All proposers are handed the ledger as TRAIN views (``Trial.train_view()``:
+validation metrics and validation-dependent outcomes are stripped by the
+research loop before the call); every expression they emit is counted as a
+trial by the orchestrator whatever happens to it.
+
+Search space.  The random and evolutionary proposers only emit *admissible*
+expressions (``dsl.admissible``): scale-free per ticker, and with a lookback
+no longer than ``max_lookback`` rows.  Both are properties of the formula
+alone, so filtering on them consults no data and is not a trial.  Anything
+else that reaches the critic (an LLM or a hand-written proposal that breaks
+either rule) is rejected there and counted.
 """
 from __future__ import annotations
 
@@ -47,6 +55,21 @@ def _canon(dsl, expr: str) -> Optional[str]:
         return dsl.to_str(dsl.parse(expr))
     except Exception:
         return None
+
+
+def _tighten(constraints: dict, max_lookback: Optional[int]) -> None:
+    if max_lookback is not None:
+        cur = constraints.get("max_lookback")
+        constraints["max_lookback"] = int(max_lookback) if cur is None else int(min(cur, max_lookback))
+
+
+def _gen(fn, *args, scale_free: bool = True, max_lookback: Optional[int] = 252):
+    """Call a DSL generator with the search-space constraints (a stub DSL
+    without those keyword arguments is called without them)."""
+    try:
+        return fn(*args, scale_free=scale_free, max_lookback=max_lookback)
+    except TypeError:
+        return fn(*args)
 
 
 # --------------------------------------------------------------------------- #
@@ -115,11 +138,17 @@ class RandomGrammarProposer:
     """Uniform random expressions from the DSL grammar: the 'monkey' baseline.
     Anything it gets accepted is the benchmark for what blind search finds."""
 
-    def __init__(self, seed: int = 0, max_depth: int = 3, name: str = "random", dsl=None):
+    def __init__(self, seed: int = 0, max_depth: int = 3, name: str = "random", dsl=None,
+                 scale_free: bool = True, max_lookback: Optional[int] = 252):
         self.name = name
         self.max_depth = int(max_depth)
         self.rng = np.random.default_rng(seed)
         self._dsl = dsl
+        self.constraints = {"scale_free": bool(scale_free), "max_lookback": max_lookback}
+
+    def set_search_space(self, max_lookback: Optional[int] = None) -> None:
+        """Called by the research loop: never emit a formula needing more history than its burn-in."""
+        _tighten(self.constraints, max_lookback)
 
     def propose(self, history: list[Trial], n: int) -> list[str]:
         dsl = get_dsl(self._dsl)
@@ -128,7 +157,7 @@ class RandomGrammarProposer:
         for _ in range(max(20, 20 * n)):
             if len(out) >= n:
                 break
-            s = dsl.to_str(dsl.random_expr(self.rng, self.max_depth))
+            s = dsl.to_str(_gen(dsl.random_expr, self.rng, self.max_depth, **self.constraints))
             if s in seen:
                 continue
             seen.add(s)
@@ -168,7 +197,9 @@ class EvolutionaryProposer:
 
     def __init__(self, seed: int = 0, max_depth: int = 3, pool_size: int = 20, p_crossover: float = 0.3,
                  tournament: int = 3, flip_threshold: float = 1.5, fitness_key: str = "ic_tstat_nw",
-                 name: str = "evolutionary", dsl=None):
+                 name: str = "evolutionary", dsl=None, scale_free: bool = True,
+                 max_lookback: Optional[int] = 252):
+        self.constraints = {"scale_free": bool(scale_free), "max_lookback": max_lookback}
         self.name = name
         self.max_depth = int(max_depth)
         self.pool_size = int(pool_size)
@@ -178,6 +209,10 @@ class EvolutionaryProposer:
         self.fitness_key = fitness_key
         self.rng = np.random.default_rng(seed)
         self._dsl = dsl
+
+    def set_search_space(self, max_lookback: Optional[int] = None) -> None:
+        """Called by the research loop: never emit a formula needing more history than its burn-in."""
+        _tighten(self.constraints, max_lookback)
 
     # -- selection ---------------------------------------------------------- #
     def _pool(self, history: Sequence[Trial]) -> list[tuple[str, float]]:
@@ -212,7 +247,7 @@ class EvolutionaryProposer:
             for _ in range(20 * max(n, 1)):
                 if len(out) >= n:
                     break
-                _emit(dsl.to_str(dsl.random_expr(self.rng, self.max_depth)))
+                _emit(dsl.to_str(_gen(dsl.random_expr, self.rng, self.max_depth, **self.constraints)))
             return out
 
         # 1) sign flips of strongly negative parents (at most ~1/3 of the batch)
@@ -232,9 +267,9 @@ class EvolutionaryProposer:
                 pa, _ = self._pick(pool)
                 if len(pool) >= 2 and self.rng.random() < self.p_crossover:
                     pb, _ = self._pick(pool)
-                    child = dsl.crossover(dsl.parse(pa), dsl.parse(pb), self.rng)
+                    child = _gen(dsl.crossover, dsl.parse(pa), dsl.parse(pb), self.rng, **self.constraints)
                 else:
-                    child = dsl.mutate(dsl.parse(pa), self.rng)
+                    child = _gen(dsl.mutate, dsl.parse(pa), self.rng, **self.constraints)
                 _emit(dsl.to_str(child))
             except Exception as e:  # a broken parent string must not kill the round
                 log.debug("evolutionary operator failed: %s", e)
@@ -251,7 +286,9 @@ Ops: add(x,y) sub(x,y) mul(x,y) div(x,y) neg(x) abs(x) log(x) sign(x)
      ts_mean(x,d) ts_std(x,d) ts_sum(x,d) ts_min(x,d) ts_max(x,d) ts_rank(x,d)
      ts_delta(x,d) ts_delay(x,d) ts_corr(x,y,d) ts_zscore(x,d)
      cs_rank(x) cs_zscore(x) cs_demean(x)
-Examples: "cs_rank(neg(ts_delta(close, 5)))", "div(ts_mean(volume, 5), ts_mean(volume, 60))"
+Examples: "cs_rank(neg(div(ts_delta(close, 5), close)))", "div(ts_mean(volume, 5), ts_mean(volume, 60))"
+Signals must be scale-free per ticker (unchanged if one stock's prices are multiplied by c and its volumes
+divided by c): no raw price or volume levels compared across stocks.  Total lookback <= 252 days.
 """
 
 _SYSTEM_PROMPT = """You are a quantitative researcher proposing formulaic cross-sectional equity factors \
@@ -263,10 +300,12 @@ counts every trial - including yours that fail - and the final result is deflate
 trials (deflated Sharpe ratio), so spraying near-duplicates or parameter sweeps is penalised. Prefer a small \
 number of economically motivated, mutually different ideas over variations of one idea.
 
-A critic then gates each expression: it must parse, stay under the complexity limit, have enough coverage, \
-show a POSITIVE train rank-IC t-stat above the threshold (a higher signal must predict higher returns - \
-wrap in neg(...) if your idea predicts lower returns), and have |rank correlation| below the limit with every \
-factor already in the library.
+A critic then gates each expression: it must parse, stay under the complexity limit, be scale-free per \
+ticker (see the grammar), keep its total lookback within the limit, have enough coverage, and show a POSITIVE \
+train rank-IC t-stat above the threshold (a higher signal must predict higher returns - wrap in neg(...) if \
+your idea predicts lower returns). Expressions that clear the train gate are then checked for redundancy and \
+on held-out data; those outcomes are deliberately never shown to you, so treat every factor listed as having \
+passed the train gate as something a new proposal must not be redundant with.
 
 DSL grammar (the only syntax that parses):
 {grammar}
@@ -274,6 +313,9 @@ DSL grammar (the only syntax that parses):
 Rules:
 - Use only the ops and leaves above; windows are integer literals in [1, 252] as the last argument.
 - Only daily OHLCV is available: no fundamentals, no sector data, no market index.
+- Never compare a raw price or volume level across stocks (cs_rank(close), neg(volume), ...): the data is \
+split-adjusted, so levels embed future split factors. Use returns, ratios, ts_rank / ts_zscore / ts_corr, \
+log differences or dollar volume mul(close, volume).
 - Do not repeat any expression that already appears in the ledger summary.
 - Give each expression a one-sentence economic rationale."""
 
@@ -298,8 +340,8 @@ _OUTPUT_SCHEMA = {
 class LLMProposer:
     """Claude as a proposer (Anthropic Python SDK, Messages API).
 
-    Given a summary of the ledger (TRAIN metrics only) and the DSL grammar it
-    returns new expressions.  Degrades gracefully: with no ``ANTHROPIC_API_KEY``
+    Given a summary of the ledger (TRAIN information only: see
+    :meth:`ledger_summary`) and the DSL grammar it returns new expressions.  Degrades gracefully: with no ``ANTHROPIC_API_KEY``
     (and no injected ``client``), with the SDK not installed, or on any API
     error, ``propose`` returns ``[]`` and records why in ``last_error`` - the
     loop simply continues with the other proposers.
@@ -333,6 +375,12 @@ class LLMProposer:
         self.last_rationales: dict[str, str] = {}
         self.n_calls = 0
         self.usage = {"input_tokens": 0, "output_tokens": 0}
+        self.max_lookback: Optional[int] = None
+
+    def set_search_space(self, max_lookback: Optional[int] = None) -> None:
+        """Called by the research loop with its train burn-in; quoted in the prompt."""
+        if max_lookback is not None:
+            self.max_lookback = int(max_lookback)
 
     # -- availability ------------------------------------------------------- #
     @property
@@ -365,36 +413,49 @@ class LLMProposer:
         return _SYSTEM_PROMPT.format(grammar=grammar)
 
     def ledger_summary(self, history: Sequence[Trial]) -> str:
-        """Compact text view of the ledger. TRAIN metrics only - validation
-        numbers are deliberately withheld so the LLM cannot fit to them."""
-        hist = [t for t in history if not t.is_duplicate]
+        """Compact text view of the ledger built from TRAIN information only.
+
+        Every trial is first reduced to its :meth:`Trial.train_view`, so the
+        prompt cannot contain a validation number, a validation rejection, or
+        which factors were accepted (acceptance requires passing validation,
+        and a "too correlated with library factor X" rejection would reveal
+        that X did).  The model sees which trials cleared the train
+        significance gate and nothing about what happened to them afterwards.
+        Validation thresholds are left out of the quoted critic config too.
+        """
+        hist = [t.train_view() for t in history if not t.is_duplicate]
         evaluated = [t for t in hist if t.evaluated and math.isfinite(t.train("ic_tstat_nw"))]
-        accepted = [t for t in hist if t.accepted]
-        lines = [f"Trials so far: {len(hist)} (backtested: {len(evaluated)}, accepted into library: {len(accepted)})."]
-        if self.critic_config:
-            lines.append("Critic thresholds: " + json.dumps(self.critic_config, sort_keys=True))
-        stages = Counter(t.stage for t in hist if not t.accepted)
+        passed = [t for t in hist if t.stage == "passed_train"]
+        lines = [f"Trials so far: {len(hist)} (backtested: {len(evaluated)}, "
+                 f"cleared the train significance gate: {len(passed)})."]
+        cfg = {k: v for k, v in self.critic_config.items() if "valid" not in k.lower()}
+        if self.max_lookback is not None:
+            cfg["max_lookback"] = self.max_lookback
+        if cfg:
+            lines.append("Critic thresholds (train gates): " + json.dumps(cfg, sort_keys=True))
+        stages = Counter(t.stage for t in hist if t.stage != "passed_train")
         if stages:
-            lines.append("Rejections by gate: " + ", ".join(f"{k}={v}" for k, v in stages.most_common()))
+            lines.append("Rejections by train gate: " + ", ".join(f"{k}={v}" for k, v in stages.most_common()))
 
         def row(t: Trial) -> str:
             return (f"  {t.canonical or t.expr} | rank_ic={t.train('rank_ic_mean'):+.4f} "
                     f"t={t.train('ic_tstat_nw'):+.2f} net_sharpe={t.train('ls_sharpe'):+.2f} "
                     f"turnover={t.train('turnover'):.2f}")
 
-        if accepted:
-            lines.append("Library (accepted factors - new factors must not be redundant with these):")
-            lines += [row(t) for t in accepted]
+        if passed:
+            lines.append("Cleared the train significance gate (new factors must not be redundant with these):")
+            lines += [row(t) for t in passed]
         if evaluated:
             top = sorted(evaluated, key=lambda t: -t.train("ic_tstat_nw"))[: self.top_k]
             lines.append(f"Top {len(top)} trials by TRAIN rank-IC t-stat:")
-            lines += [row(t) + ("" if t.accepted else f" | rejected: {t.stage}") for t in top]
+            lines += [row(t) + (" | cleared train gate" if t.stage == "passed_train" else f" | rejected: {t.stage}")
+                      for t in top]
             bottom = sorted(evaluated, key=lambda t: t.train("ic_tstat_nw"))[: max(3, self.top_k // 4)]
             lines.append("Most NEGATIVE train t-stats (their negation may be a candidate):")
             lines += [row(t) for t in bottom]
-        rejects = [t for t in hist if not t.accepted][-self.n_recent_rejects:]
+        rejects = [t for t in hist if t.stage != "passed_train"][-self.n_recent_rejects:]
         if rejects:
-            lines.append("Most recent rejections:")
+            lines.append("Most recent train-gate rejections:")
             lines += [f"  {t.expr[:160]} -> {t.reason[:120]}" for t in rejects]
         return "\n".join(lines)
 

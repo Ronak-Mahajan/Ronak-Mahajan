@@ -196,6 +196,16 @@ def test_effective_n_trials():
     clones = common + 0.05 * rng.standard_normal((2000, 30))
     assert S.effective_n_trials(clones) < 2.0
     assert S.effective_n_trials(indep, n_trials=300) == pytest.approx(300, rel=0.05)
+    # a trial and its mirror image are ONE bet: 10 independent families of 30 members, half of them sign-flipped.
+    # The average-correlation formula sees correlations cancel and reports ~300; the eigenvalue version reports ~10.
+    fam = rng.standard_normal((2000, 10))
+    signs = np.where(np.arange(30) % 2 == 0, 1.0, -1.0)
+    cols = [signs[j] * fam[:, [i]].ravel() + 0.05 * rng.standard_normal(2000) for i in range(10) for j in range(30)]
+    mirrored = np.column_stack(cols)
+    assert S.effective_n_trials(mirrored) == pytest.approx(10, abs=1.5)
+    assert S.effective_n_trials(mirrored, method="avg_corr") > 100
+    with pytest.raises(ValueError):
+        S.effective_n_trials(indep, method="nope")
 
 
 # --------------------------------------------------------------------- PBO --

@@ -422,13 +422,18 @@ def test_mutate_stays_bounded_under_iteration():
 
 def test_crossover_valid_and_mixes_parents():
     rng = np.random.default_rng(2)
-    a = dsl.parse("cs_rank(neg(ts_delta(close, 5)))")
+    a = dsl.parse("cs_rank(neg(ts_delta(log(close), 5)))")
     b = dsl.parse("div(ts_mean(volume, 5), ts_mean(volume, 60))")
     kids = {dsl.to_str(dsl.crossover(a, b, rng)) for _ in range(100)}
     assert len(kids) > 3
     assert any("volume" in k and "cs_rank" in k for k in kids)
     for k in kids:
         _valid(dsl.parse(k))
+        assert dsl.is_scale_free(k)                      # children of scale-free parents stay scale-free
+    # the unconstrained operator still mixes anything (used with scale_free=False)
+    c = dsl.parse("cs_rank(neg(ts_delta(close, 5)))")
+    free = {dsl.to_str(dsl.crossover(c, b, rng, scale_free=False)) for _ in range(100)}
+    assert len(free) > 3 and any(not dsl.is_scale_free(k) for k in free)
     for i in range(200):
         x, y = dsl.random_expr(rng, 4), dsl.random_expr(rng, 4)
         c = dsl.crossover(x, y, rng)

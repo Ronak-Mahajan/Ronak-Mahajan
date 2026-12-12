@@ -4,6 +4,15 @@ Gates, in order (cheapest first):
 
 1. ``parse``       - expression must parse in the DSL
 2. ``complexity``  - complexity(node) <= max_complexity
+2a. ``scale``      - the signal must be scale-free per ticker (``dsl.is_scale_free``):
+                     unchanged when one stock's prices are multiplied by c and its
+                     volumes divided by c.  Price / volume LEVELS in a split-adjusted
+                     file embed split factors from the future, so comparing them
+                     across stocks is look-ahead; ratios, returns and dollar volume
+                     are fine.
+2b. ``lookback``   - dsl.lookback(node) <= max_lookback (the loop passes its train
+                     burn-in), so every trial is scored on the same dates
+                     (gates 1-2b touch no data)
 3. ``coverage``    - enough non-missing signal on train
 4. ``tstat``       - TRAIN rank-IC Newey-West t-stat >= min_tstat  (one-sided:
                      a factor with a significantly *negative* IC is rejected;
@@ -43,7 +52,10 @@ class Verdict:
 class Critic:
     def __init__(self, max_complexity: int = 25, min_coverage: float = 0.5, max_corr: float = 0.7,
                  min_tstat: float = 2.0, min_valid_tstat: Optional[float] = 1.0,
-                 tstat_key: str = "ic_tstat_nw", dsl=None):
+                 tstat_key: str = "ic_tstat_nw", dsl=None, require_scale_free: bool = True,
+                 max_lookback: Optional[int] = None):
+        self.require_scale_free = bool(require_scale_free)
+        self.max_lookback = None if max_lookback is None else int(max_lookback)
         self.max_complexity = int(max_complexity)
         self.min_coverage = float(min_coverage)
         self.max_corr = float(max_corr)
@@ -55,12 +67,14 @@ class Critic:
     def config(self) -> dict:
         return {"max_complexity": self.max_complexity, "min_coverage": self.min_coverage,
                 "max_corr": self.max_corr, "min_tstat": self.min_tstat,
-                "min_valid_tstat": self.min_valid_tstat, "tstat_key": self.tstat_key}
+                "min_valid_tstat": self.min_valid_tstat, "tstat_key": self.tstat_key,
+                "require_scale_free": self.require_scale_free, "max_lookback": self.max_lookback}
 
     # ---------------------------------------------------------------- gates --
-    def check_syntax(self, expr: str, dsl=None):
-        """Gates 1-2. Returns (verdict, node, canonical, complexity); verdict.accepted
-        means 'may proceed to evaluation'."""
+    def check_syntax(self, expr: str, dsl=None, max_lookback: Optional[int] = None):
+        """Gates 1-2b (no data touched). Returns (verdict, node, canonical, complexity);
+        verdict.accepted means 'may proceed to evaluation'.  ``max_lookback`` is the
+        caller's limit (the loop's burn-in); the tighter of it and the critic's own applies."""
         d = get_dsl(dsl or self._dsl)
         if not isinstance(expr, str) or not expr.strip():
             return Verdict(False, "parse", "unparsable: empty expression"), None, None, None
@@ -73,6 +87,16 @@ class Critic:
         if cx > self.max_complexity:
             return (Verdict(False, "complexity", f"complexity {cx} > limit {self.max_complexity}"),
                     node, canonical, cx)
+        if self.require_scale_free and hasattr(d, "is_scale_free") and not d.is_scale_free(node):
+            return (Verdict(False, "scale", "not scale-free: the signal depends on a stock's price / volume "
+                                            "level, which in split-adjusted data embeds future split factors"),
+                    node, canonical, cx)
+        limits = [x for x in (self.max_lookback, max_lookback) if x is not None]
+        if limits and hasattr(d, "lookback"):
+            lb, lim = int(d.lookback(node)), int(min(limits))
+            if lb > lim:
+                return (Verdict(False, "lookback", f"lookback {lb} rows > limit {lim} (train burn-in)"),
+                        node, canonical, cx)
         return Verdict(True, "syntax", "ok"), node, canonical, cx
 
     def tstat(self, metrics: Optional[dict]) -> float:

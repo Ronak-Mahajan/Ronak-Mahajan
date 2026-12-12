@@ -44,12 +44,15 @@ def test_contract_keys_and_types(panel):
     assert isinstance(m["n_days"], int)
     for k in CONTRACT_KEYS - {"ls_returns", "n_days"}:
         assert type(m[k]) is float, k
-    # everything except the returns series must be JSON-serialisable (ledger!)
-    json.dumps({k: v for k, v in m.items() if k != "ls_returns"})
+    # everything except the two returns series must be JSON-serialisable (ledger!)
+    assert isinstance(m["ls_returns_gross"], pd.Series) and m["ls_returns_gross"].index.equals(m["ls_returns"].index)
+    assert {k for k, v in m.items() if isinstance(v, pd.Series)} == {"ls_returns", "ls_returns_gross"}
+    json.dumps({k: v for k, v in m.items() if not isinstance(v, pd.Series)})
+    assert 0.0 <= m["gross_exposure"] <= 2.0 + 1e-9
     assert 0.0 <= m["coverage"] <= 1.0
     assert m["max_drawdown"] <= 0.0
     extra = evaluate_factor(_random_signal(panel), panel, return_series=True)
-    assert {"ic_series", "rank_ic_series", "ls_returns_gross"} <= set(extra)
+    assert {"ic_series", "rank_ic_series"} <= set(extra) and not {"ic_series", "rank_ic_series"} & set(m)
 
 
 def test_argument_validation(panel):
@@ -326,7 +329,7 @@ def test_degenerate_signals_do_not_trade(panel):
         m = evaluate_factor(sig, panel)
         assert m["n_days"] == 0 and len(m["ls_returns"]) == 0
         assert math.isnan(m["ls_sharpe"]) and math.isnan(m["ic_mean"])
-        json.dumps({k: v for k, v in m.items() if k != "ls_returns"})
+        json.dumps({k: v for k, v in m.items() if not isinstance(v, pd.Series)})
     assert evaluate_factor(c * np.nan, panel)["coverage"] == 0.0
 
 
