@@ -74,4 +74,4 @@ E. Planted signal: cs_zscore(log(div(ts_mean(volume, 5), ts_mean(volume, 60))))
    agentic      recovered=True  first proxy at trial 111  proxy trials 85  library by corr with the planted signal: 8 strong (>=0.5), 25 partial (0.1-0.5), 1 false (<0.1)
 
 paired arms (evolutionary == agentic trial sequence): data=True, null=True
-runtime 213s
+runtime 434s
