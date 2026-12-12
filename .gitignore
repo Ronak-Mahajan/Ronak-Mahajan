@@ -11,3 +11,8 @@ agentic-quant-research/data/*.zip
 
 # Agent scratch
 _agents_workspace/
+
+# Held back from this PUBLIC repository until the owner decides where they live:
+# startup-idea research (candid founder-fit notes) and competition trading bots.
+venture-scout/
+trading-competitions/
