@@ -31,8 +31,14 @@ Test      read in ONE session per arm, after the search has stopped and the
           the same ledger raises) and (b) valid/test diagnostics of every trial
           for the train-vs-test scatter.  Nothing computed there feeds back.
 
+Deflation reported for the best in-sample trial uses N = the ledger's trial
+count and two variances: the cross-trial variance of trial Sharpes (the literal
+Bailey & Lopez de Prado input, inflated when some trials carry real signal) and
+the zero-skill sampling variance 252 / days.  Both are in the output.
+
 Outputs (in --out): <tag>_results.json, <tag>_summary.txt, three PNGs and the
-append-only ledgers of all six loops under ledgers/.
+append-only ledgers of all six loops under ledgers/ (a re-run rotates the old
+ledger to *.bak; nothing is deleted).  Results do not depend on --jobs.
 """
 from __future__ import annotations
 
@@ -705,7 +711,8 @@ def make_figures(results: dict, out: Path, tag: str) -> list[str]:
                 ax.set_xlabel("TRAIN gross Sharpe (annualised)")
             if j == 0:
                 ax.set_ylabel(f"{WORLD_LABEL[w].split(' (')[0]}\nTEST gross Sharpe")
-    axes[0, 2].text(lim * 0.97, lim * 0.86, "test = train", ha="right", va="top", fontsize=8, color=INK2)
+    axes[0, 2].text(0.97, 0.03, "dashed line: test = train", transform=axes[0, 2].transAxes, ha="right",
+                    va="bottom", fontsize=8, color=INK2)
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color="#9a9a9a", alpha=0.6, markersize=5, label="one trial"),
                         Line2D([], [], marker="o", ls="", markerfacecolor="#9a9a9a", markeredgecolor=INK,
                                markersize=8, label="selected into the library (ringed)")],
