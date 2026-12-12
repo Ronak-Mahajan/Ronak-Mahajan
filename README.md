@@ -16,6 +16,6 @@ CS + Math at Vanderbilt, class of 2029. I build quant and ML systems.
 
 **[ssda-folio-pipeline](https://github.com/slavesocieties/ssda-folio-pipeline)** and **[ssda-nlp-tools](https://github.com/slavesocieties/ssda-nlp-tools)**: the vision and record-linkage stages that turn a ~750,000-image colonial archive into a queryable database of people, events, and family ties. Sole developer, for Vanderbilt's Slave Societies Digital Archive.
 
-Also built [climateharbor.org](https://climateharbor.org), a climate-data platform with users in 35 countries.
+Also built [climateharbor.org](https://climateharbor.org), a free climate-data site with eight tools for weather, air quality, UV and carbon.
 
 [LinkedIn](https://linkedin.com/in/ronak-mahajan)
