@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aqr"
+version = "0.1.0"
+description = "Agentic alpha research harness: proposer agents search formulaic equity factors, a critic gates them, and every trial is counted so selection bias can be deflated."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]      # LLMProposer; degrades gracefully when absent / no ANTHROPIC_API_KEY
+plots = ["matplotlib>=3.8"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["aqr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore:invalid value encountered:RuntimeWarning",
+]

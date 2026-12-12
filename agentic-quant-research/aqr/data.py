@@ -22,6 +22,7 @@ Known defects (left in the data on purpose -- nothing is silently "fixed"):
            (-44%);
          * a few splits are mis-handled: DISCA/DISCK 2014-08-07 (-50%), LNT
            2016-05-19/20 (-49% then +101%);
+         * 9 bars (of ~619k) violate low <= close <= high; 11 opens are missing;
          * 51 internal missing closes across 6 tickers, 28 tickers start late,
            one ticker (APTV, 44 rows) is dropped by ``min_obs=60``.
          Every |daily return| > 35% (13 cells, a mix of such artefacts and real

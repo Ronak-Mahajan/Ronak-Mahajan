@@ -1,0 +1,11 @@
+# core (the whole harness runs on these two)
+numpy>=1.26
+pandas>=2.2
+
+# tests
+pytest>=8
+
+# optional: LLM proposer (only used when ANTHROPIC_API_KEY is set)
+# anthropic>=0.40
+# optional: figures
+# matplotlib>=3.8
