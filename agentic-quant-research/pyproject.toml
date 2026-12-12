@@ -22,6 +22,7 @@ include = ["aqr*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q"
 filterwarnings = [
     "ignore:invalid value encountered:RuntimeWarning",

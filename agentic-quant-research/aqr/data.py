@@ -155,6 +155,9 @@ def _finalise(frames: dict, meta: dict) -> Panel:
     return out
 
 
+_REAL_CACHE: dict = {}  # (path, mtime_ns, size, min_obs) -> full Panel (never handed out directly)
+
+
 def _load_real(start=None, end=None, min_obs: int = 60, allow_download: bool = True) -> Panel:
     path = data_dir() / REAL_DATA_FILE
     downloaded = False
@@ -163,6 +166,10 @@ def _load_real(start=None, end=None, min_obs: int = 60, allow_download: bool = T
             raise FileNotFoundError(path)
         _download(REAL_DATA_URL, path)
         downloaded = True
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size, int(min_obs))
+    if key in _REAL_CACHE:
+        return slice_panel(_REAL_CACHE[key], start, end)  # slice_panel copies every frame
     raw = pd.read_csv(path, parse_dates=["date"])
     need = {"date", "open", "high", "low", "close", "volume", "Name"}
     if not need.issubset(raw.columns):
@@ -205,6 +212,8 @@ def _load_real(start=None, end=None, min_obs: int = 60, allow_download: bool = T
         (str(r.index[i].date()), str(r.columns[j]), round(float(r.iat[i, j]), 4))
         for i, j in zip(rows, cols)
     ]
+    _REAL_CACHE.clear()
+    _REAL_CACHE[key] = panel
     return slice_panel(panel, start, end)
 
 
@@ -225,7 +234,7 @@ def slice_panel(panel, start=None, end=None) -> Panel:
     for k, df in panel.items():
         if k == "returns":
             continue
-        out[k] = df.loc[mask]
+        out[k] = df.loc[mask].copy()
     out["returns"] = out["close"].pct_change(fill_method=None)
     c = out["close"]
     out.meta.update({

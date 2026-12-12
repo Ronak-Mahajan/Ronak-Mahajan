@@ -481,3 +481,36 @@ def test_simple_ops_fast_on_500x2500(big_panel):
 def test_slow_ops_bounded_on_500x2500(big_panel):
     for expr in ("ts_rank(close, 252)", "ts_corr(returns, volume, 252)", "ts_rank(volume, 20)"):
         assert _best_time(expr, big_panel, repeats=2) < 5.0, expr
+
+
+# --------------------------------------------------------------------------- #
+# the causality harness itself has teeth
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("leak", ["lead_one_day", "centered_window", "full_sample_scaling",
+                                  "full_sample_demean"])
+def test_causality_harness_detects_planted_lookahead(leak, panel, monkeypatch):
+    """Swap a real op for a look-ahead version and check the harness fails it."""
+    def lead_one_day(x, d):
+        out = np.full_like(x, np.nan)
+        out[:-1] = x[1:]
+        return out
+
+    def centered_window(x, d):
+        return pd.DataFrame(x).rolling(d, center=True, min_periods=1).mean().to_numpy()
+
+    def full_sample_scaling(x, d):
+        return x / np.nanmax(np.abs(x), axis=0, keepdims=True)
+
+    def full_sample_demean(x, d):
+        return x - np.nanmean(x, axis=0, keepdims=True)
+
+    fn = {"lead_one_day": lead_one_day, "centered_window": centered_window,
+          "full_sample_scaling": full_sample_scaling, "full_sample_demean": full_sample_demean}[leak]
+    spec = OPS["ts_mean"]
+    leaky = dsl.OpSpec(spec.name, spec.arity, spec.windowed, spec.kind, fn, spec.commutative,
+                       spec.min_window, spec.doc)
+    monkeypatch.setitem(OPS, "ts_mean", leaky)
+    with pytest.raises(AssertionError, match="changed when only data after"):
+        _assert_causal("ts_mean(close, 5)", panel, 300, seed=1)
+    with pytest.raises(AssertionError, match="changed when only data after"):
+        _assert_causal("cs_rank(ts_mean(returns, 5))", panel, 300, seed=1)

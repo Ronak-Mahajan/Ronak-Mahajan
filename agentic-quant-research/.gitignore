@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# third-party market data cache (29 MB); aqr.data.load_panel re-downloads it on demand
+data/*.csv
+data/*.part
