@@ -1,0 +1,13 @@
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Downloaded market-data cache (re-fetched by aqr.data.load_panel; third-party data, not redistributed here)
+agentic-quant-research/data/*.csv
+agentic-quant-research/data/*.parquet
+agentic-quant-research/data/*.zip
+
+# Agent scratch
+_agents_workspace/
