@@ -1134,8 +1134,11 @@ def make_figures(results: dict, out: Path, tag: str) -> list[str]:
     tr = np.concatenate([np.asarray(arms[w][a]["cloud"].get("train_gross", []), dtype=float)
                          for w in WORLDS for a in ARMS] or [np.zeros(1)])
     tr = tr[np.isfinite(tr)]
-    # the axis must contain every best-of-N marker; only the far LEFT tail (cost-free losers) is clipped
-    hi = max(2.0, float(tr.max()) * 1.08) if tr.size else 3.0
+    seqs = (results.get("null_calibration") or {}).get("sequences") or {}
+    draw_max = [v for q in seqs.values() for v in ((q.get("best_gross_sharpe") or {}).get("values") or [])]
+    # the axis must contain every best-of-N marker (null draws included); only the far LEFT tail is clipped
+    top = max([float(tr.max())] + draw_max) if tr.size else 3.0 / 1.08
+    hi = max(2.0, top * 1.08)
     bins = np.linspace(-hi, hi, 33)
     for j, a in enumerate(ARMS):
         ax = axes[j]
@@ -1152,8 +1155,7 @@ def make_figures(results: dict, out: Path, tag: str) -> list[str]:
         for arr, col, ls, nm in ((xd, ARM_COLOR[a], "-", "data"), (xn, INK, (0, (2, 2)), "null")):
             if len(arr):
                 ax.axvline(float(np.max(arr)), color=col, lw=1.5, ls=ls)
-        draws = ((((results.get("null_calibration") or {}).get("sequences") or {}).get(SEQ_OF_ARM[a]) or {})
-                 .get("best_gross_sharpe") or {}).get("values") or []
+        draws = ((seqs.get(SEQ_OF_ARM[a]) or {}).get("best_gross_sharpe") or {}).get("values") or []
         if draws:                                   # best-of-N of every further null draw, as a rug under the axis
             ax.plot(draws, np.zeros(len(draws)), "|", color=INK, markersize=11, markeredgewidth=1.2,
                     clip_on=False, zorder=4)

@@ -13,9 +13,20 @@ URL    : https://raw.githubusercontent.com/plotly/datasets/master/all_stocks_5yr
 Origin : Kaggle "S&P 500 stock data" (Cam Nugent), mirrored in plotly/datasets.
 Content: daily open/high/low/close/volume for 505 tickers, 2013-02-08 to
          2018-02-07 (1259 trading days, 619,040 rows).
-Prices : split-adjusted (AAPL's 7:1 split of 2014-06-09 shows no jump) but
+Prices : BACK-adjusted for splits as of the end of the file (AAPL's 7:1 split
+         of 2014-06-09 shows no jump: every earlier AAPL price is the traded
+         price divided by 7 and every earlier volume is multiplied by 7) but
          NOT dividend-adjusted, so ``returns`` are price returns, not total
          returns.
+         A price or volume LEVEL on a past date is therefore not point-in-time:
+         it embeds all later split ratios of that ticker.  Returns, ratios of a
+         ticker's own prices, time-series ranks and dollar volume are
+         unaffected, but any signal that compares raw levels across tickers
+         (``cs_rank(close)``, ``ts_mean(volume, 5)``) looks ahead.  The DSL
+         types every expression (``dsl.is_scale_free``) and the critic rejects
+         formulas whose value changes when one ticker's whole price history is
+         multiplied by a constant and its volume divided by it, which is
+         exactly what a future split does to this file.
 Known defects (left in the data on purpose -- nothing is silently "fixed"):
          * spin-offs are not adjusted and show up as large one-day drops, e.g.
            EBAY 2015-07-20 (-57%, PayPal), NI 2015-07-02 (-63%), BAX 2015-07-01
@@ -24,7 +35,10 @@ Known defects (left in the data on purpose -- nothing is silently "fixed"):
            2016-05-19/20 (-49% then +101%);
          * 9 bars (of ~619k) violate low <= close <= high; 11 opens are missing;
          * 51 internal missing closes across 6 tickers, 28 tickers start late,
-           one ticker (APTV, 44 rows) is dropped by ``min_obs=60``.
+           one ticker (APTV, 44 rows) is dropped by ``min_obs=60``.  That
+           filter counts observations over the WHOLE file, so the universe is
+           defined with hindsight; here it only removes APTV, whose 44 rows are
+           the last 44 days of the file (inside the test window).
          Every |daily return| > 35% (13 cells, a mix of such artefacts and real
          events like AMD 2016-04-22) is listed in ``panel.meta['suspect_returns']``.
          They barely move rank ICs (1 name in ~500) but can dent a quintile
@@ -43,6 +57,12 @@ later promoted are present for the whole window.  Consequences:
     loser" factors are flattered because losers in this file always recover
     enough to stay listed;
   * the universe on any historical date was not knowable on that date.
+The look-ahead is also not the same in every split.  Membership is
+conditioned on early 2018, so a date in 2013 (train) is conditioned on five
+more years of survival and index-worthiness, a date in 2017 (test) on a few
+months.  Train, validation and test are therefore NOT exchangeable samples:
+part of any train-to-test decay (or the lack of it) can come from the
+survivorship tilt fading towards the end of the file, not from overfitting.
 Results on this file are an optimistic bound, not an estimate of tradable
 performance.  A point-in-time constituent history is needed to remove it.
 """
@@ -80,8 +100,10 @@ REAL_DATA_URL = "https://raw.githubusercontent.com/plotly/datasets/master/all_st
 REAL_DATA_FILE = "all_stocks_5yr.csv"
 SURVIVORSHIP_NOTE = (
     "Universe = S&P 500 members as of early 2018, back-filled to 2013: every ticker "
-    "survived to 2018 (no delistings, no index deletions). Prices are split-adjusted "
-    "but not dividend-adjusted. Results are an optimistic bound, not tradable performance."
+    "survived to 2018 (no delistings, no index deletions), and the conditioning is stronger "
+    "the earlier the date, so train / validation / test are not exchangeable. Prices are "
+    "back-adjusted for splits (levels are not point-in-time) but not dividend-adjusted. "
+    "Results are an optimistic bound, not tradable performance."
 )
 DEFAULT_PLANTED_EXPR = "cs_zscore(log(div(ts_mean(volume, 5), ts_mean(volume, 60))))"
 _PLANTED_LAG = 2  # = default delay (1) + default horizon (1) of backtest.evaluate_factor
@@ -198,7 +220,12 @@ def _load_real(start=None, end=None, min_obs: int = 60, allow_download: bool = T
         "path": str(path),
         "downloaded_now": downloaded,
         "origin": 'Kaggle "S&P 500 stock data" (Cam Nugent) mirrored in github.com/plotly/datasets',
-        "adjustment": "split-adjusted, not dividend-adjusted (price returns)",
+        "adjustment": "back-adjusted for splits as of the end of the file (price and volume LEVELS are not "
+                      "point-in-time), not dividend-adjusted (price returns)",
+        "level_look_ahead": "raw price / volume levels embed future split ratios; use scale-free signals only "
+                            "(aqr.dsl.is_scale_free, enforced by the critic)",
+        "universe_filter": f"tickers with fewer than {int(min_obs)} closes over the whole file are dropped "
+                           "(full-sample count, i.e. defined with hindsight)",
         "survivorship_bias": SURVIVORSHIP_NOTE,
         "n_tickers_raw": int(n_raw),
         "n_tickers": int(close.shape[1]),
