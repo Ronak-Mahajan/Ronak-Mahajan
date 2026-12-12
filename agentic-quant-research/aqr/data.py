@@ -63,6 +63,13 @@ more years of survival and index-worthiness, a date in 2017 (test) on a few
 months.  Train, validation and test are therefore NOT exchangeable samples:
 part of any train-to-test decay (or the lack of it) can come from the
 survivorship tilt fading towards the end of the file, not from overfitting.
+One part of the tilt does NOT fade: names ADDED to the index in 2016-2017
+are in the file for the whole window, and additions usually follow a strong
+price run, so the test window still contains pre-inclusion rallies of stocks
+selected for having had them.  A test-window result that loads on "rose
+enough to be added" is therefore not free of look-ahead either.  None of
+these effects is measured here (the file has no constituent history and no
+dividends).
 Results on this file are an optimistic bound, not an estimate of tradable
 performance.  A point-in-time constituent history is needed to remove it.
 """

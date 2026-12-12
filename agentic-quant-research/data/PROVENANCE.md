@@ -14,6 +14,9 @@ Caveats (full text in the `aqr/data.py` module docstring and in `panel.meta`):
   an optimistic bound, not an estimate of tradable performance.
   The conditioning is also stronger the earlier the date (a 2013 row is conditioned on five more
   years of survival, a 2017 row on months), so train, validation and test are not exchangeable.
+  Index ADDITIONS do not fade the same way: names added in 2016-2017 are present for the whole
+  window and usually rose before inclusion, so the test window still holds those run-ups.
+  Neither effect is measured (no constituent history in the file).
 * Prices and volumes are **back-adjusted for splits as of the end of the file**: a past price
   LEVEL embeds every later split of that ticker (AAPL before 2014-06-09 is the traded price
   divided by 7). Levels are therefore not point-in-time. The factor DSL only admits scale-free

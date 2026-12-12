@@ -11,7 +11,24 @@ taken into account?**
 
 ## Headline finding
 
-HEADLINE_PLACEHOLDER
+300 trials per arm; every number is from `results/*_seed0_*`.
+
+1. **The search finds real alpha when it exists.** On a synthetic panel with one planted
+   signal, all three arms recover it. Library test net Sharpe is 1.8 to 3.0 with CIs above
+   zero, beating all 20 null draws.
+2. **Noise looks like alpha in-sample.** In return-shuffled null worlds:
+   - the best of 300 trials has a train gross Sharpe of about 2.5 (naive PSR 0.99 or more);
+   - adaptive search gets Benjamini-Hochberg "discoveries" in 17 of 20 null draws;
+   - none of it holds up on test.
+3. **On real S&P 500 data (2013-2018), random search and the 12 textbook factors find nothing
+   noise would not.** Random-arm library test net Sharpe -1.98; 0 of 12 textbook factors
+   significant on test.
+4. **One adaptive-search family passes the test window** (net Sharpe 1.84, 95% CI 0.24 to
+   3.58, beats all 20 null draws). It looked like noise in-sample and failed validation, and
+   it is one signal from one seed, so it is suggestive, not established.
+5. **Nothing survives in-sample deflation, and under adaptive search the textbook corrections
+   are miscalibrated** (DSR, CSCV PBO, BH/Bonferroni). Only re-running the same search on
+   permutation nulls gave calibrated answers.
 
 Full write-up with every table, the plots, the review findings and the limits of
 the evidence: **[REPORT.md](REPORT.md)**.
@@ -34,7 +51,9 @@ make replot                              # redraw the figures from the saved res
 The real file (29 MB, see [data/PROVENANCE.md](data/PROVENANCE.md)) is downloaded on first
 use; if it cannot be fetched, `--source auto` falls back to synthetic data and says so in
 every output. Measured wall time on a shared 4-core VM at the default settings:
-RUNTIME_PLACEHOLDER. `NULLS=0` skips the null draws.
+about 33 minutes for `make real` (2007 s) and 16 minutes for `make synthetic` (932 s), with 4
+worker processes. Most of that time is the 40 null-draw searches per panel; `NULLS=0` skips
+them. `make smoke` takes about 9 s.
 
 Minimal use from Python:
 
