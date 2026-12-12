@@ -210,7 +210,19 @@ def test_reported_numbers_are_internally_consistent(smoke):
             i = c["trial_id"].index(b["trial_id"])
             assert math.isclose(b["test"]["ls_sharpe"], c["test_net"][i])
             assert 0.0 <= b["train_dsr"] <= b["train_psr"] <= 1.0   # deflation can only lower it
-            assert a["deflation"]["n_trials"] == a["n_trials"]
+            assert 0.0 <= b["train_dsr_null_var"] <= b["train_psr"] <= 1.0
+            d = a["deflation"]
+            assert d["n_trials"] == a["n_trials"]
+            # zero-skill variance of an annualised Sharpe is 252 / days; trials have at most the train length
+            n_tr = res["meta"]["splits"]["train"]["n_days"]
+            assert 252.0 / n_tr <= d["var_null_theory"] < 5 * 252.0 / n_tr
+            assert d["expected_max_sharpe_null_theory_var"] > 0
+            lib = a["library"]
+            if lib["size"]:
+                assert 1.0 - 1e-9 <= lib["effective_n_factors"] <= lib["size"] + 1e-9
+            pl = a["planted"]                                       # synthetic run: ground-truth buckets
+            assert (pl["library_n_strong_corr_ge_0.5"] + pl["library_n_partial_corr_0.1_to_0.5"]
+                    + pl["library_n_false_discoveries_corr_lt_0.1"]) == lib["size"]
             if a["test_pnl"] is not None:
                 r = np.array(a["test_pnl"]["net"])
                 sr = r.mean() / r.std(ddof=1) * math.sqrt(252)

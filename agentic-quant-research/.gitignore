@@ -5,3 +5,6 @@ __pycache__/
 # third-party market data cache (29 MB); aqr.data.load_panel re-downloads it on demand
 data/*.csv
 data/*.part
+# ledgers rotated by a re-run (TrialLedger never deletes) and throwaway smoke runs
+results/ledgers/*.bak
+results/smoke/

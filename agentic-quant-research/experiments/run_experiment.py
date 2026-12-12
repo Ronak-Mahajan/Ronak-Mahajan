@@ -264,6 +264,13 @@ def run_arm(arm: str, world: str, train, valid, test, full, cfg: dict, ledger_pa
     var_gross = ledger.sharpe_variance("train", "ls_sharpe_gross")
     var_net = ledger.sharpe_variance("train", "ls_sharpe")
     V = var_gross if math.isfinite(var_gross) else var_net
+    # Two candidates for V in the deflated Sharpe ratio (both reported):
+    #   V      = cross-trial variance of the trial Sharpes: the literal Bailey & Lopez de Prado input.  It is
+    #            inflated when some trials carry real signal (a mixture), which then deflates that signal away.
+    #   V_null = sampling variance of the Sharpe of a ZERO-skill strategy, 252 / n_days, averaged over the
+    #            scored trials.  Valid under H0 whatever the trials' correlation; N is still the ledger count.
+    nd = [t.train("n_days") for t in elig if t.train("n_days", 0.0) > 1]
+    V_null = float(np.mean([252.0 / x for x in nd])) if nd else 252.0 / max(n_train, 2)
 
     # ---------------- selection: frozen BEFORE any test access ---------------
     if arm == "agentic":
@@ -334,7 +341,7 @@ def run_arm(arm: str, world: str, train, valid, test, full, cfg: dict, ledger_pa
             if len(r) > 2:
                 out["train_psr"] = S.probabilistic_sharpe(r, 0.0)
                 out["train_dsr"] = S.deflated_sharpe(r, n_trials, V)
-                out["train_dsr_theory_var"] = S.deflated_sharpe(r, n_trials, 252.0 / n_train)
+                out["train_dsr_null_var"] = S.deflated_sharpe(r, n_trials, V_null)
             rt = (k.get("test") or {}).get("ls_returns")
             if isinstance(rt, pd.Series) and len(rt) >= 20 and cfg["n_boot"]:
                 ci = S.stationary_block_bootstrap_ci(rt, S.sharpe, n_boot=cfg["n_boot"], seed=seed)
@@ -376,10 +383,17 @@ def run_arm(arm: str, world: str, train, valid, test, full, cfg: dict, ledger_pa
     comb = report.get("combined") or {}
     ct = comb.get("test") or {}
     corr = library.correlation_matrix().to_numpy() if len(library) >= 2 else None
+    rt_lib = None if comb_test is None else comb_test["ls_returns"].dropna()
+    n_test_ret = 0 if rt_lib is None else int(len(rt_lib))
     lib = {
         "selection": selection, "size": len(library), "exprs": library.exprs,
         "mean_abs_pairwise_corr": (float(np.nanmean(np.abs(corr[np.triu_indices(len(library), 1)])))
                                    if corr is not None else None),
+        # participation ratio of the signal-correlation matrix: k for k unrelated factors, 1 for k clones
+        "effective_n_factors": (float(len(library) ** 2 / np.nansum(np.nan_to_num(corr) ** 2))
+                                if corr is not None else float(len(library))),
+        # "as if all N trials had been searched on the test window itself", zero-skill variance 252 / T_test
+        "test_dsr_null_var": (S.deflated_sharpe(rt_lib, n_trials, 252.0 / n_test_ret) if n_test_ret > 2 else None),
         "test_sharpe_net": ct.get("sharpe"), "test_sharpe_gross": ct.get("ls_sharpe_gross"),
         "test_sharpe_ci95": ct.get("sharpe_ci95"), "test_psr": ct.get("psr"),
         "test_dsr_conservative": ct.get("dsr"), "test_rank_ic": ct.get("rank_ic_mean"),
@@ -397,16 +411,22 @@ def run_arm(arm: str, world: str, train, valid, test, full, cfg: dict, ledger_pa
              for t in elig if t.metrics_valid is not None and math.isfinite(t.valid("ic_tstat_nw"))]
     planted = None
     if planted_expr and len(cloud):
-        cp = cloud["corr_planted"].abs()
-        proxies = cloud[cp >= 0.5]
+        # Everything in the synthetic panel except the planted signal is noise, so a factor's true IC is
+        # (its correlation with the planted signal) x (planted IC).  Buckets by SIGNED correlation:
+        #   strong  >= 0.5 | partial 0.1 .. 0.5 (a real but diluted copy) | unrelated < 0.1 = false discovery
+        #   (true IC below a tenth of the planted one, or wrong-signed).
+        cp = cloud["corr_planted"].astype(float)
+        proxies = cloud[cp.abs() >= 0.5]
         lib_rows = cloud[cloud["in_library"]]
+        lc = lib_rows["corr_planted"].astype(float)
         planted = {
             "n_trials_proxy_abs_corr_ge_0.5": int(len(proxies)),
             "first_proxy_trial_number": int(proxies["trial_id"].min()) + 1 if len(proxies) else None,
             "library_corr_with_planted": {r.expr: r.corr_planted for r in lib_rows.itertuples()},
-            "library_n_proxy_abs_corr_ge_0.3": int((lib_rows["corr_planted"].abs() >= 0.3).sum()),
-            "library_n_false_discoveries": int((lib_rows["corr_planted"].abs() < 0.3).sum()),
-            "recovered": bool((lib_rows["corr_planted"].abs() >= 0.5).any()),
+            "library_n_strong_corr_ge_0.5": int((lc >= 0.5).sum()),
+            "library_n_partial_corr_0.1_to_0.5": int(((lc >= 0.1) & (lc < 0.5)).sum()),
+            "library_n_false_discoveries_corr_lt_0.1": int((~(lc >= 0.1)).sum()),
+            "recovered": bool((lc >= 0.5).any()),
         }
     summ = ledger.summary()
     ledger.log_event("test_session_end", arm=arm, world=world)
@@ -423,8 +443,8 @@ def run_arm(arm: str, world: str, train, valid, test, full, cfg: dict, ledger_pa
                                            .encode()).hexdigest()[:16],
         "elapsed_loop_sec": round(t_loop, 1), "elapsed_test_session_sec": round(time.time() - t1, 1),
         "deflation": {"n_trials": n_trials, "var_trial_sharpes_gross": var_gross, "var_trial_sharpes_net": var_net,
-                      "var_null_theory": 252.0 / n_train, "expected_max_sharpe_null": S.expected_max_sharpe(n_trials, V),
-                      "expected_max_sharpe_null_theory_var": S.expected_max_sharpe(n_trials, 252.0 / n_train),
+                      "var_null_theory": V_null, "expected_max_sharpe_null": S.expected_max_sharpe(n_trials, V),
+                      "expected_max_sharpe_null_theory_var": S.expected_max_sharpe(n_trials, V_null),
                       "effective_n_trials": report.get("effective_n_trials")},
         "best_train_sharpe_trial": trial_block(best_sr, True),
         "best_train_ic_trial": trial_block(best_ic, False),
@@ -521,7 +541,9 @@ def summary_rows(results: dict) -> list[dict]:
                 "best_sr_valid": (b.get("valid") or {}).get("ls_sharpe"),
                 "best_sr_test": (b.get("test") or {}).get("ls_sharpe"),
                 "best_sr_train_psr": b.get("train_psr"), "best_sr_train_dsr": b.get("train_dsr"),
+                "best_sr_train_dsr_null_var": b.get("train_dsr_null_var"),
                 "exp_max_sr_luck": a["deflation"]["expected_max_sharpe_null"],
+                "exp_max_sr_luck_null_var": a["deflation"]["expected_max_sharpe_null_theory_var"],
                 "best_ic_t_train": (i.get("train") or {}).get("ic_tstat_nw"),
                 "best_ic_t_valid": (i.get("valid") or {}).get("ic_tstat_nw"),
                 "best_ic_t_test": (i.get("test") or {}).get("ic_tstat_nw"),
@@ -531,6 +553,7 @@ def summary_rows(results: dict) -> list[dict]:
                 "lib_size": lib["size"], "lib_test_sr_gross": lib.get("test_sharpe_gross"),
                 "lib_test_sr_net": lib.get("test_sharpe_net"), "lib_test_ci_lo": ci[0], "lib_test_ci_hi": ci[1],
                 "lib_test_psr": lib.get("test_psr"), "lib_test_dsr": lib.get("test_dsr_conservative"),
+                "lib_test_dsr_null_var": lib.get("test_dsr_null_var"), "lib_eff_n": lib.get("effective_n_factors"),
                 "lib_test_ic_t": lib.get("test_ic_tstat"),
                 "pbo_gross": a["pbo_train_gross"], "pbo_net": a["pbo_train_net"],
                 "bh_train": mt.get("n_significant_bh"), "raw_train": mt.get("n_significant_raw"),
@@ -543,13 +566,25 @@ def format_summary(results: dict) -> str:
     m = results["meta"]
     L = [f"=== {m['tag']}: {m['panel']['source']} | {m['panel']['n_days']} days x {m['panel']['n_tickers']} tickers | "
          f"budget {m['config']['budget']} trials/arm | cost {m['config']['cost_bps']} bps | seed {m['config']['seed']} ===",
-         "splits: " + ", ".join(f"{k} {v['start']}..{v['end']} ({v['n_days']}d)" for k, v in m["splits"].items()), ""]
+         "splits: " + ", ".join(f"{k} {v['start']}..{v['end']} ({v['n_days']}d)" for k, v in m["splits"].items())]
+    if m["panel"].get("fallback"):
+        L.append("!!! REAL DATA WAS UNAVAILABLE: this is the SYNTHETIC FALLBACK panel; it says nothing about real markets "
+                 f"({m['panel'].get('fallback_reason')})")
+    if m["panel"].get("survivorship_bias"):
+        L.append("data caveat: " + m["panel"]["survivorship_bias"])
+    L.append(f"null world: {m['null_control']}.  LLM proposer in the agentic arm: "
+             f"{'ACTIVE' if m.get('llm_in_agentic_arm') else 'inactive (no ANTHROPIC_API_KEY / SDK)'}")
+    L.append("")
     L.append("A. Best in-sample trial (by TRAIN net Sharpe) and what happened to it")
-    L.append("world arm           N  | SR train  valid   test | PSR(tr) DSR(tr) | best-of-N by luck")
+    L.append("   PSR = P[true SR > 0], no correction.  DSR = same after deflating for the N counted trials, with the")
+    L.append("   variance V of trial Sharpes taken (emp) across the ledger's trials, or (null) as 252/days of a")
+    L.append("   zero-skill strategy.  'luck' = expected best-of-N Sharpe when no trial has any skill.")
+    L.append("world arm           N  | SR train  valid   test | PSR(tr) | DSR emp-V  luck | DSR null-V  luck")
     for r in results["summary_table"]:
         L.append(f"{r['world']:5s} {r['arm']:12s} {r['n_trials']:4d} | {_f(r['best_sr_train'])} {_f(r['best_sr_valid'])} "
-                 f"{_f(r['best_sr_test'])} |  {_f(r['best_sr_train_psr'], 3)}  {_f(r['best_sr_train_dsr'], 3)} | "
-                 f"{_f(r['exp_max_sr_luck'])}")
+                 f"{_f(r['best_sr_test'])} |  {_f(r['best_sr_train_psr'], 3)} |    {_f(r['best_sr_train_dsr'], 3)} "
+                 f"{_f(r['exp_max_sr_luck'])} |     {_f(r.get('best_sr_train_dsr_null_var'), 3)} "
+                 f"{_f(r.get('exp_max_sr_luck_null_var'))}")
     L += ["", "B. Search objective (rank-IC t-stat): best trial and top decile, train -> test",
           "world arm          | best t: train  valid   test | top-decile mean IC: train    test | rho(train,test) gross SR"]
     for r in results["summary_table"]:
@@ -557,12 +592,16 @@ def format_summary(results: dict) -> str:
                  f"{_f(r['best_ic_t_test'])} |                  {_f(r['top_decile_ic_train'], 4, 7)} "
                  f"{_f(r['top_decile_ic_test'], 4, 7)} | {_f(r['spearman_train_test_gross'])}")
     L += ["", "C. Selected library on TEST (equal-weight combination, net of costs) and multiple-testing counts",
-          "world arm           k | SR gross    net  [95% CI]        PSR  DSR(cons) IC t | PBO gross/net | "
+          "   k = factors selected (eff = participation ratio of their correlation matrix).  CI = stationary block",
+          "   bootstrap.  DSR = as if all N trials had been searched on the test window (null V).  PBO = CSCV over the",
+          "   train returns of every trial.  'train sig' = trials with one-sided train IC p <= 5%, raw / after BH.",
+          "world arm           k  eff | SR gross    net  [95% CI]        PSR    DSR   IC t | PBO gross/net | "
           "train sig raw/BH | test sig BH"]
     for r in results["summary_table"]:
-        L.append(f"{r['world']:5s} {r['arm']:12s} {r['lib_size']:3d} |   {_f(r['lib_test_sr_gross'])} {_f(r['lib_test_sr_net'])} "
-                 f" [{_f(r['lib_test_ci_lo'])},{_f(r['lib_test_ci_hi'])}] {_f(r['lib_test_psr'], 3)}  "
-                 f"{_f(r['lib_test_dsr'], 3)} {_f(r['lib_test_ic_t'])} |  {_f(r['pbo_gross'])} {_f(r['pbo_net'])} | "
+        L.append(f"{r['world']:5s} {r['arm']:12s} {r['lib_size']:3d} {_f(r.get('lib_eff_n'), 1, 4)} |   "
+                 f"{_f(r['lib_test_sr_gross'])} {_f(r['lib_test_sr_net'])} "
+                 f" [{_f(r['lib_test_ci_lo'])},{_f(r['lib_test_ci_hi'])}] {_f(r['lib_test_psr'], 3)} "
+                 f"{_f(r.get('lib_test_dsr_null_var'), 3)} {_f(r['lib_test_ic_t'])} |  {_f(r['pbo_gross'])} {_f(r['pbo_net'])} | "
                  f"     {r['raw_train'] if r['raw_train'] is not None else '--':>4} /{r['bh_train'] if r['bh_train'] is not None else '--':>4} | "
                  f"{r['bh_test_lib'] if r['bh_test_lib'] is not None else '--':>4}")
     for world in WORLDS:
@@ -589,8 +628,9 @@ def format_summary(results: dict) -> str:
             r = results["arms"]["data"][arm]["planted"] or {}
             L.append(f"   {arm:12s} recovered={r.get('recovered')}  first proxy at trial "
                      f"{r.get('first_proxy_trial_number')}  proxy trials {r.get('n_trials_proxy_abs_corr_ge_0.5')}  "
-                     f"library: {r.get('library_n_proxy_abs_corr_ge_0.3')} proxies, "
-                     f"{r.get('library_n_false_discoveries')} false discoveries")
+                     f"library by corr with the planted signal: {r.get('library_n_strong_corr_ge_0.5')} strong (>=0.5), "
+                     f"{r.get('library_n_partial_corr_0.1_to_0.5')} partial (0.1-0.5), "
+                     f"{r.get('library_n_false_discoveries_corr_lt_0.1')} false (<0.1)")
     L += ["", f"paired arms (evolutionary == agentic trial sequence): "
               + ", ".join(f"{w}={results['meta']['paired_with_evolutionary'][w]}" for w in WORLDS),
           f"runtime {m['runtime_sec']:.0f}s"]
@@ -700,8 +740,12 @@ def make_figures(results: dict, out: Path, tag: str) -> list[str]:
                     label=f"{ARM_LABEL[a]}: {lib['size']} factor{'s' if lib['size'] != 1 else ''} "
                           f"(SR {_nan(lib['test_sharpe_net']):+.2f})")
             ends.append((y[-1], a, pd.to_datetime(pn["dates"])[-1]))
-        for yv, a, xd in ends:
-            ax.annotate(a, (xd, yv), xytext=(4, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
+        gap = 0.045 * (ax.get_ylim()[1] - ax.get_ylim()[0])      # keep end labels from overprinting
+        ylab = None
+        for yv, a, xd in sorted(ends):
+            ylab = yv if ylab is None else max(yv, ylab + gap)
+            ax.annotate(a, (xd, yv), xytext=(xd + pd.Timedelta(days=4), ylab), textcoords="data", va="center",
+                        fontsize=8, color=INK)
         ax.set_title(WORLD_LABEL[w])
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
         ax.margins(x=0.12)
@@ -721,15 +765,17 @@ def make_figures(results: dict, out: Path, tag: str) -> list[str]:
     tr = np.concatenate([np.asarray(arms[w][a]["cloud"].get("train_gross", []), dtype=float)
                          for w in WORLDS for a in ARMS] or [np.zeros(1)])
     tr = tr[np.isfinite(tr)]
-    hi = max(2.0, float(np.percentile(np.abs(tr), 99.8)) * 1.05) if tr.size else 3.0
+    # the axis must contain every best-of-N marker; only the far LEFT tail (cost-free losers) is clipped
+    hi = max(2.0, float(tr.max()) * 1.08) if tr.size else 3.0
     bins = np.linspace(-hi, hi, 33)
     for j, a in enumerate(ARMS):
         ax = axes[j]
         _style(ax)
-        xd = np.clip(np.asarray(arms["data"][a]["cloud"].get("train_gross", []), float), -hi, hi)
-        xn = np.clip(np.asarray(arms["null"][a]["cloud"].get("train_gross", []), float), -hi, hi)
-        ax.hist(xd, bins=bins, color=ARM_COLOR[a], alpha=0.6)
-        ax.hist(xn, bins=bins, histtype="step", color=INK, lw=1.6)
+        xd = np.asarray(arms["data"][a]["cloud"].get("train_gross", []), float)
+        xn = np.asarray(arms["null"][a]["cloud"].get("train_gross", []), float)
+        xd, xn = xd[np.isfinite(xd)], xn[np.isfinite(xn)]
+        ax.hist(np.clip(xd, -hi, hi), bins=bins, color=ARM_COLOR[a], alpha=0.6)
+        ax.hist(np.clip(xn, -hi, hi), bins=bins, histtype="step", color=INK, lw=1.6)
         g = np.linspace(-hi, hi, 200)
         sd = math.sqrt(252.0 / n_tr)
         ax.plot(g, len(xn) * (bins[1] - bins[0]) * np.exp(-0.5 * (g / sd) ** 2) / (sd * math.sqrt(2 * math.pi)),
@@ -771,7 +817,8 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "results"), help="output directory")
     ap.add_argument("--tag", default=None, help="file prefix (default: <source>_seed<seed>)")
-    ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="arms run in parallel")
+    ap.add_argument("--jobs", type=int, default=min(len(ARMS) * len(WORLDS), (os.cpu_count() or 1) + 2),
+                    help="worker processes; the six (world, arm) loops are independent")
     ap.add_argument("--train-frac", type=float, default=0.50)
     ap.add_argument("--valid-frac", type=float, default=0.25)
     ap.add_argument("--cost-bps", type=float, default=5.0)
@@ -837,8 +884,11 @@ def main(argv=None) -> dict:
     jobs = [(w, a) for w in WORLDS for a in ARMS]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
+        if args.jobs > 1 and "fork" not in multiprocessing.get_all_start_methods():
+            print("[run_experiment] no fork start method on this platform; running the arms serially", file=sys.stderr)
+            args.jobs = 1
         if args.jobs > 1:
-            ctx = multiprocessing.get_context("fork")
+            ctx = multiprocessing.get_context("fork")   # workers inherit the panels; nothing is pickled
             with ProcessPoolExecutor(max_workers=args.jobs, mp_context=ctx) as ex:
                 futs = [ex.submit(_job, j) for j in jobs]
                 baselines = {w: evaluate_baselines(panels[w]["train"], panels[w]["valid"], panels[w]["test"],
@@ -871,6 +921,7 @@ def main(argv=None) -> dict:
             "null_control": null.meta.get("null_method"),
             "paired_with_evolutionary": {w: arms[w]["evolutionary"]["trial_exprs_digest"]
                                          == arms[w]["agentic"]["trial_exprs_digest"] for w in WORLDS},
+            "llm_in_agentic_arm": any("llm" in arms[w]["agentic"]["proposers"] for w in WORLDS),
             "versions": {"python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__},
         },
         "baselines": baselines,
