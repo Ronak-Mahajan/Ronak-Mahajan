@@ -1,0 +1,1 @@
+[run_experiment] real_seed0: Panel(source='sp500_5yr', 1259 days x 504 tickers, 2013-02-08..2018-02-07); splits train/valid/test = 630/314/315 days; 3 arms x 2 worlds x 300 trials on 2 process(es)

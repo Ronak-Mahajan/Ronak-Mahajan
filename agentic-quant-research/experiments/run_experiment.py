@@ -817,8 +817,9 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "results"), help="output directory")
     ap.add_argument("--tag", default=None, help="file prefix (default: <source>_seed<seed>)")
-    ap.add_argument("--jobs", type=int, default=min(len(ARMS) * len(WORLDS), (os.cpu_count() or 1) + 2),
-                    help="worker processes; the six (world, arm) loops are independent")
+    ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
+                    help="worker processes for the six independent (world, arm) loops; more workers than "
+                         "cores is slower (measured), results do not depend on it")
     ap.add_argument("--train-frac", type=float, default=0.50)
     ap.add_argument("--valid-frac", type=float, default=0.25)
     ap.add_argument("--cost-bps", type=float, default=5.0)

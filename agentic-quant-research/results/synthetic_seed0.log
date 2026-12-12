@@ -1,0 +1,1 @@
+[run_experiment] synthetic_seed0: Panel(source='synthetic', 2500 days x 200 tickers, 2010-01-04..2019-08-02); splits train/valid/test = 1250/625/625 days; 3 arms x 2 worlds x 300 trials on 2 process(es)
