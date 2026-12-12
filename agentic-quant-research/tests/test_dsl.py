@@ -24,7 +24,9 @@ def holey_panel(panel):
     """Same panel with NaN holes and a late-listing ticker (as in real data)."""
     rng = np.random.default_rng(5)
     out = Panel(meta=dict(panel.meta))
-    hole = rng.random(panel["close"].shape) < 0.02
+    # sparse holes: windows are strict (min_periods == d), so a dense hole pattern
+    # would make the 252-day cases all-NaN and the causality check vacuous
+    hole = rng.random(panel["close"].shape) < 0.004
     hole[:150, 3] = True  # ticker 3 lists late
     for k in ("open", "high", "low", "close", "volume"):
         out[k] = panel[k].mask(hole)

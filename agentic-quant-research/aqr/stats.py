@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import warnings
 from statistics import NormalDist
 from typing import Callable, Iterable, Optional, Sequence
 
@@ -245,7 +246,9 @@ def effective_n_trials(returns_matrix, n_trials: Optional[int] = None) -> float:
     pass the ledger count when some trials have no return series.
     """
     m = _as_matrix(returns_matrix)
-    m = m[:, np.nanstd(m, axis=0) > 0]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=RuntimeWarning)  # all-NaN columns
+        m = m[:, np.nanstd(m, axis=0) > 0]
     k = m.shape[1]
     n = int(n_trials) if n_trials is not None else k
     if k < 2:

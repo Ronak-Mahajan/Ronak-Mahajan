@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 from dataclasses import dataclass, field
 from typing import Mapping, Optional
 
@@ -41,7 +42,8 @@ def signal_correlation(a: pd.DataFrame, b: pd.DataFrame, max_dates: Optional[int
     xr = pd.DataFrame(np.where(ok, x, np.nan)).rank(axis=1).to_numpy()
     yr = pd.DataFrame(np.where(ok, y, np.nan)).rank(axis=1).to_numpy()
     n = ok.sum(axis=1)
-    with np.errstate(invalid="ignore", divide="ignore"):
+    with np.errstate(invalid="ignore", divide="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=RuntimeWarning)  # all-NaN dates
         xm = xr - np.nanmean(xr, axis=1, keepdims=True)
         ym = yr - np.nanmean(yr, axis=1, keepdims=True)
         num = np.nansum(xm * ym, axis=1)

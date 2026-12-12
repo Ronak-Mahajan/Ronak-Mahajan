@@ -126,8 +126,10 @@ def _aligned(signal: pd.DataFrame, panel: Mapping[str, pd.DataFrame]):
         raise TypeError("signal must be a DataFrame (dates x tickers)")
     if not (signal.index.equals(close.index) and signal.columns.equals(close.columns)):
         signal = signal.reindex(index=close.index, columns=close.columns)
-    S = signal.to_numpy(dtype=float, na_value=np.nan).copy()
-    C = close.to_numpy(dtype=float, na_value=np.nan)
+    # C (row-major) copies: row-wise sums are then bit-reproducible regardless of
+    # the memory layout pandas happened to give the incoming frames
+    S = np.array(signal.to_numpy(dtype=float, na_value=np.nan), dtype=float, order="C", copy=True)
+    C = np.ascontiguousarray(close.to_numpy(dtype=float, na_value=np.nan))
     S[~np.isfinite(S)] = np.nan
     # a name is in the universe on day t only if it has a close on day t
     S[~np.isfinite(C)] = np.nan
@@ -152,7 +154,8 @@ def forward_returns(panel: Mapping[str, pd.DataFrame], horizon: int = 1, delay: 
     information relative to ``t`` and must never be fed back into a signal.
     """
     close = panel["close"]
-    F = _forward_returns_arr(close.to_numpy(dtype=float, na_value=np.nan), int(horizon), int(delay))
+    F = _forward_returns_arr(np.ascontiguousarray(close.to_numpy(dtype=float, na_value=np.nan)),
+                             int(horizon), int(delay))
     return pd.DataFrame(F, index=close.index, columns=close.columns)
 
 
@@ -181,7 +184,7 @@ def long_short_weights(signal: pd.DataFrame, n_quantiles: int = 5, min_assets: i
     """
     if min_assets is None:
         min_assets = 2 * n_quantiles
-    S = signal.to_numpy(dtype=float, na_value=np.nan).copy()
+    S = np.array(signal.to_numpy(dtype=float, na_value=np.nan), dtype=float, order="C", copy=True)
     S[~np.isfinite(S)] = np.nan
     W = _weights_arr(S, int(n_quantiles), int(min_assets))
     return pd.DataFrame(W, index=signal.index, columns=signal.columns)

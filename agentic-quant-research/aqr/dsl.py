@@ -100,12 +100,20 @@ class Node:
 # Op implementations (numpy 2-D float arrays: rows = dates, cols = tickers)
 # --------------------------------------------------------------------------- #
 def _clean(x):
-    """Non-finite -> NaN (keeps one bad value from poisoning rolling sums)."""
+    """Non-finite -> NaN (keeps one bad value from poisoning rolling sums) and
+    force C (row-major) layout.
+
+    The layout matters for reproducibility: numpy sums a row of a C-ordered
+    array pairwise but a row of an F-ordered array sequentially, which differs
+    in the last bit.  pandas hands back either layout depending on how a frame
+    was built, so every intermediate is normalised here; a signal is then a
+    pure function of the VALUES in the panel, bit for bit.
+    """
     if isinstance(x, np.ndarray):
         bad = ~np.isfinite(x)
         if bad.any():
             x = np.where(bad, np.nan, x)
-        return x
+        return np.ascontiguousarray(x)
     return x if math.isfinite(x) else float("nan")
 
 
@@ -512,7 +520,7 @@ class _Evaluator:
         df = self.panel[name]
         if df.shape != self.shape:
             raise DSLError(f"panel field {name!r} has shape {df.shape}, expected {self.shape}")
-        return df.to_numpy(dtype=float, na_value=np.nan) if hasattr(df, "to_numpy") else np.asarray(df, float)
+        return np.ascontiguousarray(df.to_numpy(dtype=float, na_value=np.nan))
 
     def leaf(self, name: str) -> np.ndarray:
         if name in self._leaf_cache:
@@ -552,6 +560,8 @@ class _Evaluator:
                 out = spec.fn(*args, int(node.window))
             else:
                 out = spec.fn(*args)
+            if isinstance(out, np.ndarray) and out.ndim == 0:
+                out = float(out)  # op applied to constants only, e.g. div(1, 0)
             out = _clean(out) if isinstance(out, np.ndarray) else _clean(float(out))
         self._memo[node] = out
         return out

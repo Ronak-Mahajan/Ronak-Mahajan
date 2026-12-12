@@ -16,6 +16,18 @@ Content: daily open/high/low/close/volume for 505 tickers, 2013-02-08 to
 Prices : split-adjusted (AAPL's 7:1 split of 2014-06-09 shows no jump) but
          NOT dividend-adjusted, so ``returns`` are price returns, not total
          returns.
+Known defects (left in the data on purpose -- nothing is silently "fixed"):
+         * spin-offs are not adjusted and show up as large one-day drops, e.g.
+           EBAY 2015-07-20 (-57%, PayPal), NI 2015-07-02 (-63%), BAX 2015-07-01
+           (-44%);
+         * a few splits are mis-handled: DISCA/DISCK 2014-08-07 (-50%), LNT
+           2016-05-19/20 (-49% then +101%);
+         * 51 internal missing closes across 6 tickers, 28 tickers start late,
+           one ticker (APTV, 44 rows) is dropped by ``min_obs=60``.
+         Every |daily return| > 35% (13 cells, a mix of such artefacts and real
+         events like AMD 2016-04-22) is listed in ``panel.meta['suspect_returns']``.
+         They barely move rank ICs (1 name in ~500) but can dent a quintile
+         long-short return by ~0.5% on the day.
 
 SURVIVORSHIP BIAS (read this before trusting any number)
 --------------------------------------------------------
@@ -186,6 +198,12 @@ def _load_real(start=None, end=None, min_obs: int = 60, allow_download: bool = T
         "full_end": str(close.index[-1].date()),
     }
     panel = _finalise(frames, meta)
+    r = panel["returns"]
+    rows, cols = np.nonzero(r.abs().to_numpy() > 0.35)
+    panel.meta["suspect_returns"] = [
+        (str(r.index[i].date()), str(r.columns[j]), round(float(r.iat[i, j]), 4))
+        for i, j in zip(rows, cols)
+    ]
     return slice_panel(panel, start, end)
 
 
