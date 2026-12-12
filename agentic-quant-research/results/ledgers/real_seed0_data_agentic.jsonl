@@ -302,3 +302,6 @@
 {"type": "event", "event": "loop_end", "timestamp": 1797068891.5294309, "stopped": "budget", "n_trials": 300, "n_accepted": 0, "elapsed": 122.379, "pbo_train": 0.0}
 {"type": "event", "event": "selection_frozen", "timestamp": 1797068891.530652, "arm": "agentic", "world": "data", "rule": "critic: train t-stat, |corr| with library, validation t-stat", "library": [], "best_train_sharpe_trial": 234, "best_train_ic_trial": 107}
 {"type": "event", "event": "test_session_start", "timestamp": 1797068891.533429, "arm": "agentic", "world": "data", "n_trials_scored": 282, "note": "valid/test diagnostics of every eligible trial + final_evaluation; no feedback"}
+{"type": "event", "event": "test_touched", "timestamp": 1797068994.2023323, "forced": false, "n_factors": 0, "n_trials": 300, "test_days": 315}
+{"type": "event", "event": "final_evaluation", "timestamp": 1797068994.3101768, "n_accepted": 0, "verdict": "No factor survived the critic in 300 trials; nothing to evaluate on test. (Best in-sample trial Sharpe would have looked like 1.16; luck alone predicts 1.75.)"}
+{"type": "event", "event": "test_session_end", "timestamp": 1797068994.4167697, "arm": "agentic", "world": "data"}
