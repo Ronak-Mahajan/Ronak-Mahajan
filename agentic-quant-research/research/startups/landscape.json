@@ -1,0 +1,2001 @@
+{
+  "as_of": "2026-12-12",
+  "method": "Synthesized from fact-checked workflow data (first-pass segment scans plus verifier pass). No facts from memory. Verification codes: C = checked against primary artifacts (GitHub, PyPI/npm, paper index or the vendor's own page) on 2026-12-12; P = partially checked: some claims confirmed against primary artifacts or by the verifier's search, the rest rest on first-pass search summaries; N = not re-checked: existence plausible, but every fact comes from first-pass search-result summaries that the verifier could not re-read; V = verifier-added: entity the first pass missed, sourced by the verifier from primary artifacts or search",
+  "segments": {
+    "agentic-quant-research": "1. Agentic quant research: funds, platforms and open research loops",
+    "research-copilots": "2. Research copilots and analyst agents",
+    "data-infra-eval": "3. Data, execution infrastructure, evaluation and governance",
+    "retail-crypto-prediction": "4. Retail, crypto and prediction-market agents"
+  },
+  "records": [
+    {
+      "name": "Numerai",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "autonomous-researcher (crowd, feeds human-governed fund)",
+      "business_model": "runs money (fund) + agent-facing tournament",
+      "link": "https://numer.ai/ai",
+      "what": "Crowdsourced hedge fund: external data scientists, and now AI agents, submit staked predictions combined into a Meta Model. In 2026 it repositioned the tournament for agents with a Numerai MCP server and open-source agent skills; the repo's agent instruction file is AGENTS.md (not 'SKILLS.md').",
+      "agentic_depth": "Autonomous researcher outside the fund. Primary docs describe MCP only as tournament tooling (data, experiments, uploads); nothing describes agent-run trading.",
+      "funding": "$30M Series C announced 20 Nov 2025, led by university endowments at a $500M valuation, with Union Square Ventures, Shine Capital and Paul Tudor Jones ([FinTech Global, 24 Nov 2025](https://fintech.global/2025/11/24/numerai-lands-30m-to-scale-ai-powered-hedge-fund/)). CB Insights lists $49M over 6 rounds (undated). Not re-read by the verifier.",
+      "traction": "Company-reported via Hedgeweek (2 Dec 2026, not re-checked): AUM above $900M, up from about $540M a year earlier; soft close of the Numerai Sigil fund planned at $1bn; more than 100,000 MCP sessions. J.P. Morgan Asset Management pledged up to $500M of capacity (Aug 2025). Confirmed: numerapi 3.1.2 and numerai-cli 1.1.9 released 11 Dec 2026.",
+      "risks": "Capacity cap implied by the $1bn soft close; agent-built models may crowd into correlated signals; MCP sessions measure usage, not live value added (RuntimeWire); token staking adds volatility and regulatory exposure.",
+      "founders_or_leads": "Richard Craib (founder and CEO)",
+      "founded": "not confirmed in this session",
+      "hq": "San Francisco (press dateline; Indeed company page)",
+      "flags": [
+        "AUM, soft close, MCP-session count and 2024 return (25.45%) are company-reported and were not re-read",
+        "Founding year has no session source"
+      ],
+      "sources": [
+        "https://hedgeweek.com/news/numerai-aum-surges-towards-1bn-as-ai-hedge-fund-prepares-soft-close",
+        "https://fintech.global/2025/11/24/numerai-lands-30m-to-scale-ai-powered-hedge-fund/",
+        "https://blog.numer.ai/numerai-monthly-numercon-agents-staking-risk-1m-nmr-buyback/",
+        "https://github.com/numerai/example-scripts",
+        "https://pypi.org/project/numerapi/"
+      ]
+    },
+    {
+      "name": "Bridgewater Associates: AIA Labs / AIA Macro",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "incumbent",
+      "verification": "N",
+      "agentic_depth_tier": "autonomous-researcher inside human-governed fund",
+      "business_model": "internal program of an established manager",
+      "link": "https://www.bridgewater.com/aia-labs",
+      "what": "Internal lab building an 'artificial investment associate' that generates the investment logic for the AIA Macro strategy. Launched 1 Jul 2024 with almost $2bn of client capital; reported to use OpenAI, Anthropic and Perplexity models ([Fortune, 1 Jul 2024](https://fortune.com/2024/07/01/bridgewater-2-billion-fund-machine-learning-decision-making-openai-anthropic-perplexity/)).",
+      "agentic_depth": "Autonomous researcher in a human-governed fund: ML is described as the primary decision-maker, with human oversight and risk control. Internals are not public.",
+      "funding": "Not applicable (internal; launch money was client assets, not venture funding).",
+      "traction": "Anonymous-source press figures, unaudited: 11.9% in 2025 against roughly 33-34% for the human-run Pure Alpha (Fortune, 2 Jan 2026); more than $4.5bn AUM (Reuters via secondary coverage, 2026, no URL retrieved); 16.4% to 29 Sep 2026 (Reuters via Hedgeweek, single source, no URL retrieved). The first pass's '8.1% in H1 2026, matching Pure Alpha' is dropped: the cited article's headline gives 8.1% for the flagship fund, so AIA Macro's H1 figure is unknown.",
+      "risks": "The AI fund lagged the human flagship badly in 2025; performance only from anonymous sources; edge depends on frontier models every competitor can buy.",
+      "founders_or_leads": "Not applicable; the lab is led by co-CIO Greg Jensen (a leader, not a founder)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "Possible misattribution of the 8.1% H1 2026 figure (removed)",
+        "AUM and YTD figures lack URLs"
+      ],
+      "sources": [
+        "https://www.bridgewater.com/aia-labs",
+        "https://fortune.com/2024/07/01/bridgewater-2-billion-fund-machine-learning-decision-making-openai-anthropic-perplexity/",
+        "https://www.thestar.com.my/tech/tech-news/2026/07/02/bridgewater039s-flagship-macro-fund-gains-81-in-first-half-amid-market-volatility-sources-say"
+      ]
+    },
+    {
+      "name": "Man Group: AlphaGPT (Man Numeric)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "incumbent",
+      "verification": "N",
+      "agentic_depth_tier": "autonomous-researcher with human gate",
+      "business_model": "internal program; Anthropic partnership",
+      "link": "https://www.man.com/insights/what-ai-can-do-for-alpha",
+      "what": "Internal agentic system (launched mid-2025) that mines data, formulates rule-based signals, writes the code and backtests them. Firm-wide Anthropic partnership announced 11 Feb 2026 with alpha generation as the stated main goal. Not related to the academic 'Alpha-GPT' paper (arXiv 2308.00016); keep the two apart.",
+      "agentic_depth": "Full hypothesis-to-backtest loop, but every signal goes through the same Investment Committee as human signals, plus live-versus-research decay monitoring. Man: 'we can't leave it unsupervised just yet.'",
+      "funding": "Not applicable (internal).",
+      "traction": "'Several dozen' AlphaGPT signals approved for live trading (senior PM Ziang Fang, [Bloomberg, 10 Jul 2025](https://www.bloomberg.com/news/articles/2025-07-10/man-group-says-agentic-ai-is-now-devising-quant-trading-signals)). No performance attribution published. Firm AUM $213.9bn at 30 Sep 2025 (stale).",
+      "risks": "All traction claims come from Man staff; mass hypothesis generation raises multiple-testing risk; dependence on one model vendor; rising token spend.",
+      "founders_or_leads": "Not applicable (internal team)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "'AlphaTrend' workflows and July 2026 coverage have no URLs",
+        "AUM figure over a year old"
+      ],
+      "sources": [
+        "https://www.bloomberg.com/news/articles/2025-07-10/man-group-says-agentic-ai-is-now-devising-quant-trading-signals",
+        "https://www.man.com/news-centre/man-group-anthropic-partnership",
+        "https://www.waterstechnology.com/emerging-technologies/7952717/man-group-sees-alpha-generating-strategies-from-agentic-ai"
+      ]
+    },
+    {
+      "name": "Citadel (Ken Griffin remarks)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "incumbent",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent (research replication), per spoken remarks",
+      "business_model": "internal capability; signal from an incumbent, not a product",
+      "link": "https://fortune.com/2026/05/18/billionaire-ken-griffin-ai-garbage-depressed-dramatic-impact-society/",
+      "what": "No product. Griffin said at the Stanford Leadership Forum (reported mid-May 2026) that agents at Citadel now finish in hours or days work that took PhD-trained teams weeks or months, a 'step change' that left him 'fairly depressed'.",
+      "agentic_depth": "Productivity on research replication and validation; nothing indicates agents originate or trade strategies. The '2-3 hours versus 6-8 weeks' figure appears only in secondary summaries and is dropped.",
+      "funding": "Not applicable.",
+      "traction": "Reversal of tone: Griffin said in Oct 2025 that generative AI had not meaningfully improved hedge-fund returns.",
+      "risks": "Single-speaker anecdote; no methodology; a productivity claim, not an alpha claim.",
+      "founders_or_leads": "Ken Griffin (founder and CEO of Citadel)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "All quotes unconfirmed by the verifier (fortune.com unreachable)"
+      ],
+      "sources": [
+        "https://fortune.com/2026/05/18/billionaire-ken-griffin-ai-garbage-depressed-dramatic-impact-society/",
+        "https://finance.yahoo.com/sectors/technology/articles/citadel-ceo-says-ai-now-193110643.html"
+      ]
+    },
+    {
+      "name": "Two Sigma (2026 AI outlook)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "incumbent",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent, researchers supervise",
+      "business_model": "internal capability; self-published commentary",
+      "link": "https://www.twosigma.com/articles/ai-in-investment-management-2026-outlook-part-i",
+      "what": "Self-published 'AI in Investment Management: 2026 Outlook' (Parts I and II): tools being made 'Two Sigma aware' and a larger share of research expected to move to agents.",
+      "agentic_depth": "Researchers in a supervisory role. The firm warns that agents let researchers generate and backtest huge numbers of hypotheses, which worsens overfitting, and says it is cautious about autonomous agents without safety checks.",
+      "funding": "Not applicable.",
+      "traction": "Not applicable (internal). A cited 2026 post-training job listing has no URL and stays unverified.",
+      "risks": "Everything is the firm's own commentary; it names agent-driven overfitting and agents that hide their reasoning as risks.",
+      "founders_or_leads": "not retrieved in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.twosigma.com/articles/ai-in-investment-management-2026-outlook-part-i",
+        "https://www.twosigma.com/articles/ai-in-investment-management-2026-outlook-part-ii/"
+      ]
+    },
+    {
+      "name": "Balyasny Asset Management: Applied AI research platform",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "incumbent",
+      "verification": "N",
+      "agentic_depth_tier": "workflow / deep-research agent for PMs",
+      "business_model": "internal platform; OpenAI customer story",
+      "link": "https://openai.com/index/balyasny-asset-management",
+      "what": "Internal research platform for a multi-strategy fund of about 180 investment teams, built by a central Applied AI team of about 20 (formed late 2022), with a deep-research agent and per-team agent building. Mostly fundamental and multi-asset research, so a weak fit for quant signal discovery.",
+      "agentic_depth": "Workflow agent serving human PMs; humans make every investment decision.",
+      "funding": "Not applicable.",
+      "traction": "About 95% of investment teams use it; deep research that took days now takes hours (OpenAI case study, 6 Mar 2026). Vendor marketing, self-reported, and an adoption metric, not an alpha metric.",
+      "risks": "Source is the model vendor; replicable by any large fund with a similar budget.",
+      "founders_or_leads": "Not applicable; applied AI is led by Charlie Flanagan (an employee, not a founder; title 'Chief AI Officer' per the case study, to be confirmed)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "Single vendor-published source"
+      ],
+      "sources": [
+        "https://openai.com/index/balyasny-asset-management"
+      ]
+    },
+    {
+      "name": "Baiont Quant",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "autonomous trader (by the firm's own description)",
+      "business_model": "runs money (fund)",
+      "link": "https://hedgeweek.com/news/baiont-quant-founder-builds-operating-system-for-ai-agents",
+      "what": "Chinese quant fund that says it trades with machine learning and no human intervention. Founder Feng Ji is reported to be building an operating-system kernel for AI agents through a startup called 'Cosmic Dawn'; the verifier could not find Cosmic Dawn by any means, so treat it as unconfirmed.",
+      "agentic_depth": "End-to-end ML trading by its own account; the agent OS is pre-release with no technical details.",
+      "funding": "Baiont: undisclosed. The single-tracker 'about $300M seed valuation' for Cosmic Dawn is removed as unpublishable.",
+      "traction": "AUM 'about $4bn' (Hedgeweek and The Edge Malaysia, Nov 2026) conflicts with 6bn yuan (roughly US$0.8bn) cited by Reuters in 2025: either a fivefold rise in under two years or a unit mix-up; neither figure should be printed alone. Founder claims more than 100% cumulative return on a CSI 1000 enhanced fund since Jan 2023 (unverified).",
+      "risks": "Regulatory scrutiny of Chinese quant funds; founder- or single-source claims; the Nov 2026 Bloomberg original was never retrieved.",
+      "founders_or_leads": "Feng Ji",
+      "founded": "not confirmed in this session",
+      "hq": "China (city not retrieved)",
+      "flags": [
+        "AUM figures unreconciled",
+        "Cosmic Dawn unconfirmed"
+      ],
+      "sources": [
+        "https://hedgeweek.com/news/baiont-quant-founder-builds-operating-system-for-ai-agents",
+        "https://theedgemalaysia.com/node/827585",
+        "https://www.bloomberg.com/news/articles/2025-02-26/china-quant-says-funds-must-adopt-ai-to-survive-after-deepseek"
+      ]
+    },
+    {
+      "name": "Minotaur Capital (Taurient)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "copilot / AI analyst replacement (discretionary)",
+      "business_model": "runs money (AI-managed fund)",
+      "link": "https://www.bloomberg.com/news/articles/2025-02-13/hedge-fund-startup-replacing-analysts-with-ai-beats-the-market",
+      "what": "Sydney global-equities hedge fund launched May 2024 with no analysts; uses an in-house LLM research system, Taurient. Discretionary stock picking, not agentic quant research.",
+      "agentic_depth": "LLM-augmented analysis; human PMs decide.",
+      "funding": "Undisclosed (no venture funding found); fees 1.5% management, 20% performance.",
+      "traction": "13.7% in the six months to Jan 2025 against 6.7% for MSCI ACWI (Bloomberg, 13 Feb 2025), the only performance datum and now nearly two years old. The two reported AUM targets (A$50M and about US$31M) are the same figure in two currencies.",
+      "risks": "Short record, small AUM, nothing proprietary in the models.",
+      "founders_or_leads": "Thomas Rice and Armina Rosenberg",
+      "founded": "Fund launched May 2024",
+      "hq": "Sydney, Australia",
+      "flags": [],
+      "sources": [
+        "https://www.bloomberg.com/news/articles/2025-02-13/hedge-fund-startup-replacing-analysts-with-ai-beats-the-market",
+        "https://www.hedgeweek.com/ai-powered-hedge-fund-outperforms-market/",
+        "https://www.moneymanagement.com.au/news/funds-management/how-hedge-fund-start-reinventing-stockpicking-through-ai"
+      ]
+    },
+    {
+      "name": "Intelligent Alpha",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "LLM committee picking stocks inside an ETF",
+      "business_model": "runs money (AI-managed ETF)",
+      "link": "https://businesswire.com/news/home/20240918217808/en",
+      "what": "Asset manager whose strategies come from an 'investment committee' of three LLMs; first product is the Intelligent Livermore ETF (LIVR), launched Sep 2024. Weak segment fit: no evidence of tool-using research loops.",
+      "agentic_depth": "Copilot-style committee with human oversight.",
+      "funding": "Undisclosed (no outside rounds found).",
+      "traction": "About EUR 20M total AUM as of 17 Jul 2026 per one aggregator (Trackinsight), quoted in euros for a US-listed ETF and not checked against fund filings.",
+      "risks": "Tiny AUM; no proprietary model or data; easy to copy.",
+      "founders_or_leads": "Doug Clinton",
+      "founded": "Launched publicly Sep 2024",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://businesswire.com/news/home/20240918217808/en",
+        "https://www.trackinsight.com/en/etf-providers/intelligent-alpha"
+      ]
+    },
+    {
+      "name": "QuantConnect (Mia agent and MCP server)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research",
+        "data-infra-eval",
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "workflow agent approaching autonomous researcher (sandboxed)",
+      "business_model": "platform; agent access sold as compute",
+      "link": "https://www.quantconnect.com/docs/v2/ai-assistance/predefined-agents/mia",
+      "what": "Cloud algo-trading platform on the open-source LEAN engine. Mia V2, an 'AI quant developer', ideates, writes, backtests and debugs strategies and can deploy to paper trading. An official remote MCP server (Apache-2.0) lets any MCP client drive research and backtests.",
+      "agentic_depth": "Automates implementation and the backtest loop. The MCP repo page states paper deployment; one pass described live-algorithm tools, which the retail-pass verifier did not see on the page.",
+      "funding": "Small and inconsistently reported: CB Insights $4.6M; FundedIQ $1.5M (Jan 2023); Preqin about $0.96M (Feb 2016); Caplight $12.79M; a University of Auckland profile says the early years were bootstrapped.",
+      "traction": "About 480,000 registered users, about 1M simulations a month, about US$70bn monthly live volume ([Univ. of Auckland, 26 Mar 2026](https://www.auckland.ac.nz/en/news/2026/03/26/opening-the-black-box-of-finance.html)). Vendor benchmark: Mia produces working code in 75% of test cases against 25% for OpenAI o3. Pricing: the remote MCP needs a paid agent node (A1-1, A4-8, A16-32); the free A-MICRO node cannot connect. Lean CLI 1.0.235 released 4 Dec 2026.",
+      "risks": "General coding agents can drive the same engine; cheap backtest iteration invites overfitting; retail users over-trusting generated backtests.",
+      "founders_or_leads": "Jared Broad (CEO)",
+      "founded": "2011 or 2012 (sources differ)",
+      "hq": "Seattle (Indeed company page; Auckland profile)",
+      "flags": [
+        "Funding figures conflict",
+        "Mia benchmark is company-run"
+      ],
+      "sources": [
+        "https://www.quantconnect.com/announcements/19846/your-ai-quant-developer/",
+        "https://github.com/QuantConnect/mcp-server",
+        "https://www.auckland.ac.nz/en/news/2026/03/26/opening-the-black-box-of-finance.html",
+        "https://pypi.org/project/lean/"
+      ]
+    },
+    {
+      "name": "Composer (Composer by SoFi)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "copilot / natural-language strategy builder",
+      "business_model": "retail platform; acquired by a broker",
+      "link": "https://www.businesswire.com/news/home/20251021050436/en/Composer-Supercharges-Investing-Platform-with-New-Trade-With-AI-Tool",
+      "what": "No-code platform for rule-based portfolios ('Symphonies'); 'Trade With AI' launched 21 Oct 2025. An official MCP server (PyPI composer-trade-mcp, Jul 2025) let external LLM agents backtest and automate trades.",
+      "agentic_depth": "Copilot for most users. The MCP route looks abandoned: no release since 14 Jul 2025 and the linked repo is no longer publicly readable (cause unknown; not attributed to the acquisition).",
+      "funding": "$6M led by Left Lane Capital, total $11M ([Axios, 14 Sep 2022](https://www.axios.com/pro/fintech-deals/2022/09/14/composer-raises-6m)). Acquired by SoFi, reported by Reuters 23 Jun 2026, terms undisclosed.",
+      "traction": "No user, AUM or volume figures found.",
+      "risks": "Most commoditized layer; brokers absorbing it (Robinhood said in May 2026 it would let customers deploy AI agents in dedicated accounts, per Reuters).",
+      "founders_or_leads": "not retrieved in this session",
+      "founded": "not confirmed in this session",
+      "hq": "Toronto per Betakit",
+      "flags": [],
+      "sources": [
+        "https://www.businesswire.com/news/home/20251021050436/en/Composer-Supercharges-Investing-Platform-with-New-Trade-With-AI-Tool",
+        "https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/06/23/sofi-deepens-ai-powered-trading-ambitions-with-composer-deal/",
+        "https://www.axios.com/pro/fintech-deals/2022/09/14/composer-raises-6m",
+        "https://pypi.org/project/composer-trade-mcp/"
+      ]
+    },
+    {
+      "name": "NexusTrade (Aurora)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "workflow agent (live only after human setup)",
+      "business_model": "retail subscription",
+      "link": "https://nexustrade.io",
+      "what": "Retail algo-trading platform whose agent, Aurora, covers research, strategy building, backtesting and execution. A typed Python SDK shipped on PyPI ('nexustrade', first release 26 Jul 2026, v5.8.0 on 25 Nov 2026, 67 releases in four months).",
+      "agentic_depth": "SDK portfolios are 'always paper'; deploy resumes live trading only on a live portfolio a human first set up in the web app.",
+      "funding": "Undisclosed (no venture funding found). Legal entity: Starks Technology, LLC.",
+      "traction": "24,000+ users per a third-party speaker page (unverified).",
+      "risks": "Solo-founder key-person risk; self-reported performance; competition from brokers and QuantConnect.",
+      "founders_or_leads": "Austin Starks (solo founder)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://nexustrade.onrender.com",
+        "https://pypi.org/project/nexustrade/",
+        "https://www.projectpro.io/podcast/title/using-ai-in-trading-and-investments"
+      ]
+    },
+    {
+      "name": "Microsoft Research Asia: RD-Agent(Q) and Qlib",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research",
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous researcher (open source; does not trade)",
+      "business_model": "corporate open source",
+      "link": "https://github.com/microsoft/RD-Agent",
+      "what": "RD-Agent is a general R&D agent whose finance scenarios (fin_quant, fin_factor, fin_factor_report) run a closed hypothesis-code-backtest loop on Qlib, Microsoft's open-source 'AI-oriented quantitative investment platform' (arXiv 2009.11189). R&D-Agent-Quant paper: arXiv 2505.15155, NeurIPS 2025.",
+      "agentic_depth": "Closed research loop with the backtester as grounding signal; no execution.",
+      "funding": "Not applicable (corporate research, MIT licence).",
+      "traction": "Authors' own backtests: about 2x higher annualized return than benchmark factor libraries with over 70% fewer factors, at under $10 per run. RD-Agent 1.0.0 on 23 Sep 2026, no default-branch commit since; newest README items are non-finance (ICML 2026, ACL 2026 Findings). Qlib commit 7 Dec 2026; PyPI pyqlib 0.9.7 lags git tag v0.9.8. 12 citing publications (Scite).",
+      "risks": "Not independently replicated; public Qlib datasets are heavily mined; team focus appears to be moving to ML-engineering agents.",
+      "founders_or_leads": "Paper authors listed on arXiv 2505.15155 (Yuante Li, Xu Yang, Xiao Yang et al.; Scite index shows variant name order)",
+      "founded": "RD-Agent paper May 2025; Qlib first PyPI release 28 Sep 2020",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/microsoft/RD-Agent",
+        "https://arxiv.org/html/2505.15155v2",
+        "https://pypi.org/project/rdagent/",
+        "https://github.com/microsoft/qlib",
+        "https://doi.org/10.48550/arXiv.2009.11189"
+      ]
+    },
+    {
+      "name": "Tauric Research: TradingAgents",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research",
+        "data-infra-eval",
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous researcher (does not place trades)",
+      "business_model": "open source front end to a hosted Tauric service",
+      "link": "https://github.com/TauricResearch/TradingAgents",
+      "what": "Rewritten at v1.0.0 (24 Nov 2026) as 'TradingAgents: Towards Agentic Finance Research', a TypeScript terminal app (npm @tauric/tradingagents) where a main agent briefs four specialists. Needs a Tauric API key for market data, filings and news. Versions up to v0.7.1 (27 Oct 2026) were the Python/LangGraph analyst-trader-risk debate framework from arXiv 2412.20138.",
+      "agentic_depth": "README: 'TradingAgents researches and answers; it does not place trades.' Reclassified from 'autonomous trader simulation'.",
+      "funding": "Undisclosed; no legal entity, pricing or funding found.",
+      "traction": "126.1k stars, 24.1k forks (GitHub, 12 Dec 2026), the largest following verified in any segment; paper has 365 citing publications (Scite). v1.0.2 on 4 Dec 2026.",
+      "risks": "A 2026 replication of the old trading version on GOOGL (May-Jul 2025) returned 18.1% (Qwen3) and 15.8% (GPT-4o) against 19.1% buy-and-hold; stars are not usage; Apache-2.0 lets anyone commercialize it.",
+      "founders_or_leads": "Paper authors Yijia Xiao, Edward Sun, Di Luo, Wei Wang (company roles not stated)",
+      "founded": "Paper Dec 2024",
+      "hq": "United States (GitHub org location)",
+      "flags": [],
+      "sources": [
+        "https://github.com/TauricResearch/TradingAgents",
+        "https://arxiv.org/abs/2412.20138",
+        "https://scispace.com/papers/reproducibility-in-the-tradingagents-framework-do9ogzwliucr",
+        "https://www.star-history.com/tauricresearch/tradingagents"
+      ]
+    },
+    {
+      "name": "CrunchDAO / Crunch Lab",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "crowdsourced research network (does not trade)",
+      "business_model": "tournaments for institutional sponsors; token incentives",
+      "link": "https://cointelegraph.com/news/crunch-lab-decentralized-ai-network-real-research",
+      "what": "Decentralized network running ML competitions in which outside researchers build predictive models for institutions, finance first; contributors can earn CRNCH tokens.",
+      "agentic_depth": "Crowd research delivering predictions to sponsors; comparable to Numerai's tournament without an in-house fund.",
+      "funding": "$5M co-led by Galaxy Ventures and Road Capital with VanEck and Multicoin, announced 7 Oct 2025 ([TechStartups](https://techstartups.com/2025/10/07/crunch-lab-raises-5m-to-scale-its-decentralized-ai-network-of-10000-ml-ngineers/)), plus a $3.5M 2024 seed led by Multicoin: $8.5M, which matches CB Insights' total. The company's '$10M' implies about $1.5M not itemized in any cited source.",
+      "traction": "10,000+ ML engineers (company, Oct 2025); ADIA Lab 17% improvement claim is a press-release claim. Confirmed active: crunch-cli 14.1.0 on 2 Dec 2026, last commit 11 Dec 2026.",
+      "risks": "Token dependence; crowd quality control; frontier agents make individual contributors less scarce.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://techstartups.com/2025/10/07/crunch-lab-raises-5m-to-scale-its-decentralized-ai-network-of-10000-ml-ngineers/",
+        "https://cointelegraph.com/news/crunch-lab-decentralized-ai-network-real-research",
+        "https://pypi.org/project/crunch-cli/"
+      ]
+    },
+    {
+      "name": "Nof1 (Alpha Arena)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research",
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "benchmark (LLMs trade real money)",
+      "business_model": "public benchmark; consumer trading product planned",
+      "link": "https://www.rootdata.com/projects/detail/nof1?k=MjE5OTQ%3D",
+      "what": "Runs Alpha Arena, a live-money benchmark where frontier LLMs each trade real capital (Season 1: six models, $10,000 each, crypto, ended 3 Nov 2025). A consumer AI trading platform is planned.",
+      "agentic_depth": "Models decide and execute with real money. The founder: 'Giving an LLM money right now and just having it go, that's not a thing yet' ([ThinkAdvisor, 6 May 2026](https://www.thinkadvisor.com/amp/2026/05/06/why-ai-bots-arent-ready-to-replace-your-fund-manager/)).",
+      "funding": "$15M co-led by SUI Group and Karatage, May 2026 (RootData; [AI Weekly](https://aiweekly.co/alerts/nof1-raises-15m-to-run-ai-models-in-live-trading)); neither is a primary filing.",
+      "traction": "Season 1: more than half the models lost money; Qwen 3 Max won (founder's post; the Decrypt source is a mid-season snapshot). Season 1.5: a model identified as Grok 4.20 won, up about 12% on average.",
+      "risks": "Two-week seasons on $10,000 per model are statistically meaningless as evidence of skill; crypto perps; a consumer trading product invites regulation.",
+      "founders_or_leads": "Jay Azhang (founder and CEO)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "No company page retrieved; nof1.ai unreachable in all passes"
+      ],
+      "sources": [
+        "https://decrypt.co/345006/ai-crypto-trading-showdown-deepseek-grok-winning-gemini-implodes",
+        "https://aiweekly.co/alerts/nof1-raises-15m-to-run-ai-models-in-live-trading",
+        "https://www.thinkadvisor.com/amp/2026/05/06/why-ai-bots-arent-ready-to-replace-your-fund-manager/"
+      ]
+    },
+    {
+      "name": "AI4Finance Foundation (FinRobot, FinGPT, FinRL)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research",
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "workflow agent toolkit (equity research); frameworks",
+      "business_model": "non-profit open source",
+      "link": "https://github.com/AI4Finance-Foundation/FinRobot",
+      "what": "Non-profit open-source organization. FinRobot (arXiv 2405.14767) is an 'AI Agent Platform for Financial Applications' now in four generations (V0 AutoGen, V1 OpenAI Agents SDK, V2 PydanticAI production system, V3 in development); FinGPT covers financial LLMs, FinRL reinforcement-learning trading.",
+      "agentic_depth": "Production V2 is an equity-research cockpit producing committee-style reports, not an alpha-discovery loop.",
+      "funding": "Undisclosed; no investors or grants found.",
+      "traction": "FinRobot commit 8 Dec 2026, desktop v0.1.0; paper has 29 citing publications. PyPI 'finrobot' stale at 0.1.5 (17 Jun 2024).",
+      "risks": "Volunteer and academic maintenance; licence mismatch (repo Apache-2.0, PyPI MIT); four generations on four frameworks split effort.",
+      "founders_or_leads": "Not confirmed; named contributors include Xiao-Yang Liu and Hongyang Yang (paper co-authors)",
+      "founded": "not confirmed in this session",
+      "hq": "New York, NY (LinkedIn profile)",
+      "flags": [],
+      "sources": [
+        "https://github.com/AI4Finance-Foundation/FinRobot",
+        "https://pypi.org/project/finrobot/",
+        "https://arxiv.org/pdf/2405.14767",
+        "https://github.com/AI4Finance-Foundation"
+      ]
+    },
+    {
+      "name": "WorldQuant BRAIN (as a target for third-party alpha agents)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "crowd alpha platform now targeted by outside agents",
+      "business_model": "external-contributor alpha platform",
+      "link": "https://scispace.com/papers/agonalpha-autonomous-alpha-discovery-via-prompt-economy-and-z6pwwtzf45zm",
+      "what": "A 2026 paper (AgonAlpha) deploys an autonomous alpha-discovery system with an adversarial reviewer on WorldQuant's BRAIN platform. No source describes WorldQuant's own agent programs.",
+      "agentic_depth": "Outside parties run autonomous researchers against the platform; whether WorldQuant pays for or trades agent-submitted alphas is not established.",
+      "funding": "Not applicable / not retrieved.",
+      "traction": "Paper self-reports in-platform simulation scores (Fitness 9.50, Sharpe 3.48); not live returns.",
+      "risks": "Agents can overfit a platform's scoring function (a 2026 paper argues search against a fixed scorer overfits whatever the scorer cannot penalize); terms on automated submissions not checked.",
+      "founders_or_leads": "not retrieved in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://scispace.com/papers/agonalpha-autonomous-alpha-discovery-via-prompt-economy-and-z6pwwtzf45zm",
+        "https://scispace.com/papers/ai-trading-s-alpha-singularity-emergent-market-reasoning-pao0nmvigsm3"
+      ]
+    },
+    {
+      "name": "Alpha-GPT research line (academic, not a company)",
+      "primary_segment": "agentic-quant-research",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "copilot to autonomous researcher (papers)",
+      "business_model": "academic research",
+      "link": "https://arxiv.org/pdf/2308.00016",
+      "what": "'Alpha-GPT: Human-AI Interactive Alpha Mining' (arXiv 2308.00016, 2023) began a public line continued by QuantAgent (2402.03755), AlphaAgent (2502.16789) and R&D-Agent-Quant (2505.15155); a SciSpace query returned more than twenty 2025-26 follow-ups.",
+      "agentic_depth": "Moves from human-in-the-loop mining to autonomous loops with backtest feedback.",
+      "funding": "Not applicable.",
+      "traction": "17 citing publications for Alpha-GPT, 11 for AlphaAgent (Scite).",
+      "risks": "Nearly all results are authors' own backtests. The name collides with Man Group's internal AlphaGPT; no source links them.",
+      "founders_or_leads": "Authors Saizhuo Wang, Hang Yuan, Leon Lee Zhou et al.",
+      "founded": "Paper 2023",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://arxiv.org/pdf/2308.00016",
+        "https://arxiv.org/pdf/2502.16789",
+        "https://doi.org/10.48550/arXiv.2402.03755"
+      ]
+    },
+    {
+      "name": "Rogo",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent (banker workflows)",
+      "business_model": "enterprise per-seat SaaS",
+      "link": "https://sacra.com/c/rogo",
+      "what": "AI platform for investment banks, private equity and asset managers; agents do analyst work (research, modelling, deliverables). Built on frontier models; OpenAI's customer story says it fine-tunes OpenAI models with S&P Global, Crunchbase and FactSet data. Acquired agent startup Offset (13 Mar 2026).",
+      "agentic_depth": "Agents sold to complete banker workflows end to end; no evidence of unsupervised decisions.",
+      "funding": "Series E $400M at $3.75B, about 10 Dec 2026, co-led by Bessemer and General Catalyst (company statement to Reuters; Bloomberg reported about $350M on 18 Nov 2026) ([Bloomberg Government](https://news.bgov.com/private-equity/ex-junior-bankers-ai-startup-leaps-to-3-75-billion-valuation)). Series D $160M at about $2B, 29 Apr 2026, Kleiner Perkins. Series C $75M at $750M, Jan 2026 (Sacra).",
+      "traction": "Over $100M ARR (company, Dec 2026). 35,000+ professionals at 250+ institutions (company, Apr 2026) versus 50,000+ users at 350+ institutions (undated third party); not reconciled.",
+      "risks": "Model owners (Anthropic, OpenAI, Microsoft) ship competing finance agents; valuation up 5x in 11 months; opaque pricing (Sacra estimates conflict: about $3,300 versus above $30,000 per seat per year).",
+      "founders_or_leads": "Gabriel Stengel, John Willett, Tumas Rackaitis",
+      "founded": "2021 or 2022 (sources conflict)",
+      "hq": "New York",
+      "flags": [
+        "Several attributed sources (Contrary, OpenAI story, Fortune) lack their own URLs",
+        "Named bank users from one secondary source, omitted"
+      ],
+      "sources": [
+        "https://news.bgov.com/private-equity/ex-junior-bankers-ai-startup-leaps-to-3-75-billion-valuation",
+        "https://dealroom.co/news/180843-rogo-raises-400m-series-e-at-3-75b-as-ai-revenue-tops-100m/",
+        "https://www.crowdfundinsider.com/2026/03/266669-rogo-acquires-ai-agent-company-offset/"
+      ]
+    },
+    {
+      "name": "AlphaSense",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "autonomous researcher, bounded (company description)",
+      "business_model": "premium per-seat market intelligence",
+      "link": "https://www.alpha-sense.com/press/alphasense-raises-350m-at-7-5b-valuation-and-surpasses-600m-in-annual-recurring-revenue/",
+      "what": "Search platform over 500M+ business documents plus the Tegus expert-call library. Agent products: Deep Research (Jun 2025) and SuperAnalyst (Jun 2026), an 'always-on' background agent.",
+      "agentic_depth": "Multi-step research with sentence-level citations; no independent evaluation found.",
+      "funding": "$350M at a $7.5B valuation, press release 3 Jun 2026; new investors include Vitruvian, Accenture Ventures, J.P. Morgan Asset Management, D. E. Shaw Ventures and Pinegrove; total above $1B (company).",
+      "traction": "ARR above $600M in Q1 2026, up from $500M in Oct 2025 (company). Sacra estimates $700M ARR in Jun 2026 and the Tegus price at about $930M (estimates).",
+      "risks": "Premium seat pricing (third-party estimates $10K-$20K per seat, median contract near $18K) is exposed to cheaper assistants with the same connectors. Verifier note: the median-contract estimate does not reconcile easily with $600M ARR without a disclosed customer count.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.alpha-sense.com/press/alphasense-raises-350m-at-7-5b-valuation-and-surpasses-600m-in-annual-recurring-revenue/",
+        "https://fintech.global/2026/06/04/alphasense-raises-350m-at-7-5bn-valuation/",
+        "https://sacra.com/c/alphasense/"
+      ]
+    },
+    {
+      "name": "Hebbia",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent (document grids)",
+      "business_model": "enterprise per-seat SaaS",
+      "link": "https://hebbia.com/blog/whats-new-april-disclosure-2026",
+      "what": "Matrix: a spreadsheet-like interface that runs LLM agents across many long documents and returns cited tables, for asset managers, PE, banks and law firms. April 2026 update added hundreds of default finance and legal agents. Acquired FlashDocs (26 Jun 2025).",
+      "agentic_depth": "User defines the grid and reviews output.",
+      "funding": "About $130M Series B led by Andreessen Horowitz, Jul 2024, at a reported ~$700M valuation ([TechCrunch, 9 Jul 2024](https://techcrunch.com/2024/07/09/ai-startup-hebbia-rased-130m-at-a-700m-valuation-on-13-million-of-profitable-revenue)). CB Insights and PitchBook list a further round dated 24 Feb 2026, amount and valuation undisclosed. Totals conflict ($161M to about $250M).",
+      "traction": "$13M profitable revenue at the 2024 raise (TechCrunch); Sacra estimates about $48M ARR in Aug 2026. Company claim: used by over a third of the largest asset managers.",
+      "risks": "Long-context models and free plugin templates erode document Q&A; growth estimates are Sacra's.",
+      "founders_or_leads": "George Sivulka (one profile also lists Swetha Revanur)",
+      "founded": "2020",
+      "hq": "New York",
+      "flags": [],
+      "sources": [
+        "https://techcrunch.com/2024/07/09/ai-startup-hebbia-rased-130m-at-a-700m-valuation-on-13-million-of-profitable-revenue",
+        "https://sacra.com/c/hebbia/",
+        "https://www.businesswire.com/news/home/20250626540795/en/Hebbia-Acquires-FlashDocs-to-Extend-AI-Workflow-Automation"
+      ]
+    },
+    {
+      "name": "Model ML",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent (deliverables in house format)",
+      "business_model": "enterprise SaaS",
+      "link": "https://www.generalatlantic.com/media-article/model-ml-raises-250-million-at-1-5-billion-valuation-18-months-after-launching-from-stealth/",
+      "what": "Workflow automation for banks, consultancies and asset managers: personal agents monitor developments and produce work in the customer's own format.",
+      "agentic_depth": "Company says agents monitor continuously and produce finished deliverables; no independent assessment.",
+      "funding": "Series B $250M at $1.5B, 17 Nov 2026, co-led by General Atlantic and QED. Series A $75M, 24 Nov 2025, FT Partners. Seed led by LocalGlobe (one tracker: $12M, Feb 2025). Listed rounds sum to $337M against 'about $350M' in press.",
+      "traction": "12x ARR growth and 26x daily-user growth year on year, on undisclosed bases; no named customers.",
+      "risks": "Valuation rests on growth multiples; direct overlap with Rogo, FactSet/Finster and lab templates.",
+      "founders_or_leads": "Chaz and Arnie Englander",
+      "founded": "Out of stealth about 18 months before Nov 2026",
+      "hq": "London and New York",
+      "flags": [],
+      "sources": [
+        "https://www.generalatlantic.com/media-article/model-ml-raises-250-million-at-1-5-billion-valuation-18-months-after-launching-from-stealth/",
+        "https://www.fintechfutures.com/venture-capital-funding/model-ml-250m-series-b-funding-round-1-5bn-valuation",
+        "https://siliconangle.com/2025/11/24/financial-ai-startup-model-ml-nabs-75m-investment/"
+      ]
+    },
+    {
+      "name": "Finster AI",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent (trigger-based banker output)",
+      "business_model": "SaaS plus OEM engine inside FactSet",
+      "link": "https://www.thetradenews.com/ubs-and-factset-make-strategic-investment-in-finster-ai/",
+      "what": "AI-native research and workflow platform for banks and asset managers; described as 'a core engine' in FactSet AI for Banking (alpha, 30 Mar 2026).",
+      "agentic_depth": "Proactive generation of pitch materials, profiles, memos and research, connected to Excel and PowerPoint (press-release claims).",
+      "funding": "$15M combined seed and Series A, 20 Oct 2025 (FinTech Collective led A; Peak XV led seed, with Hoxton) ([FinTech Global](https://fintech.global/2025/10/21/finster-ai-raises-15m-to-transform-financial-intelligence/)). FactSet invested Mar 2026. Strategic round from UBS Investment Bank and FactSet, 10 Aug 2026, amount undisclosed ('Series B' label unconfirmed). PitchBook's $43.3M total unexplained.",
+      "traction": "Company says it partners with several tier-1 banks and asset managers; distribution through FactSet Workstation.",
+      "risks": "Dependence on the FactSet channel; crowded niche.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.thetradenews.com/ubs-and-factset-make-strategic-investment-in-finster-ai/",
+        "https://investor.factset.com/news-releases/news-release-details/factset-accelerates-innovation-banking-launch-new-ai-native",
+        "https://fintech.global/2025/10/21/finster-ai-raises-15m-to-transform-financial-intelligence/"
+      ]
+    },
+    {
+      "name": "Samaya AI",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent to bounded researcher",
+      "business_model": "enterprise SaaS",
+      "link": "https://samaya.ai/blog/samaya-raises-series-a-led-by-nea",
+      "what": "'Expert AI agents' for financial services; Agent Control Plane (Feb 2026) for customizable agents; content from Third Bridge (Jan 2026) and PitchBook (Jun 2026).",
+      "agentic_depth": "Agents reason over research questions; no independent accuracy data.",
+      "funding": "$43.5M led by NEA, 14 May 2025 ([Fortune](https://fortune.com/2025/05/14/samaya-ai-startup-financial-services-raises-43-5-million-vc-funding/)); NVentures and Databricks Ventures invested Feb 2026, amount undisclosed.",
+      "traction": "Morgan Stanley uses it across research, sales and trading, and banking (Fortune, May 2025). Company usage figures conflict (10,000+ users versus 'tens of thousands').",
+      "risks": "Customer concentration; Morgan Stanley was also reported as OpenAI's design partner (itself unverified).",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.businesswire.com/news/home/20250514266881/en",
+        "https://fortune.com/2025/05/14/samaya-ai-startup-financial-services-raises-43-5-million-vc-funding/",
+        "https://fintech.global/2026/02/11/fintech-samaya-ai-wins-backing-from-nventures/"
+      ]
+    },
+    {
+      "name": "Brightwave",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "autonomous researcher (sandboxed multi-agent)",
+      "business_model": "enterprise SaaS",
+      "link": "https://www.brightwave.io/blog/your-brightwave-agent-now-gets-its-own-computer",
+      "what": "Research-agent platform for investors; multi-agent Research Agents (13 Aug 2025); since 10 Mar 2026 each agent runs in its own sandbox with agent-to-agent handoff.",
+      "agentic_depth": "Agents plan, run code and tools and hand work to each other (company description).",
+      "funding": "Series A $15M, 29 Oct 2024, led by Decibel with OMERS Ventures; seed $6M, Jun 2024 (Decibel, Point72 Ventures); about $21M total; no round since.",
+      "traction": "2024 company claim: customers managing over $120B.",
+      "risks": "Small capital base against Rogo, Model ML and AlphaSense; no new funding in two years; sources disagree on who is CEO.",
+      "founders_or_leads": "Mike Conover, Brandon Kotara",
+      "founded": "2023",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://businesswire.com/news/home/20241029778071/en",
+        "https://www.brightwave.io/blog/your-brightwave-agent-now-gets-its-own-computer",
+        "https://techcrunch.com/2024/10/29/brightwaves-ai-agent-helps-asset-managers-find-signal-and-its-fundraising-fast"
+      ]
+    },
+    {
+      "name": "LinqAlpha",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent leaning researcher",
+      "business_model": "enterprise SaaS (buy side)",
+      "link": "https://www.techstars.com/blog/startup-spotlight/linqalpha-raises-dollar22m-to-build-the-intelligence-layer-for-public-markets",
+      "what": "Agents for public-market investors that learn each user's investment framework and synthesize signals across market and alternative data.",
+      "agentic_depth": "Multi-agent, personalized; user stays in the loop.",
+      "funding": "Series A $22M, announced 2 Jul 2026 (an aggregator says 22 May 2026), anchored by AVP, Atinum and GFT Ventures; total about $28.6M (Tracxn), consistent with $6.6M earlier (TechCrunch, Jun 2024).",
+      "traction": "Company: 70+ institutions overseeing $5T; 2026 Hedge Fund Services Award.",
+      "risks": "Small round against larger rivals; client AUM is not revenue.",
+      "founders_or_leads": "Jacob Chanyeol Choi (Crunchbase-derived listing)",
+      "founded": "not confirmed in this session",
+      "hq": "New York",
+      "flags": [],
+      "sources": [
+        "https://news.bgov.com/private-equity/former-goldman-analysts-ai-startup-is-said-to-raise-22-million",
+        "https://www.techstars.com/blog/startup-spotlight/linqalpha-raises-dollar22m-to-build-the-intelligence-layer-for-public-markets",
+        "https://technode.global/2026/08/06/ai-can-help-portfolio-managers-work-at-superhuman-level-says-linqalpha-founder-qa/"
+      ]
+    },
+    {
+      "name": "Reflexivity (formerly Toggle AI)",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "bounded autonomous researcher (advises, does not trade)",
+      "business_model": "enterprise SaaS; LSEG strategic tie",
+      "link": "https://fintechfutures.com/venture-capital-funding/reflexivity-52m-series-c-funding-round-lseg",
+      "what": "Research platform for hedge funds; its AI analyst Alfred tests hypotheses and runs scenario analysis; one source says it returns NA when supporting data is missing.",
+      "agentic_depth": "One of the more quantitative products in the segment; advisory only.",
+      "funding": "Series C $52M led by LSEG, 8 Dec 2026, valuation undisclosed ([Hedgeweek](https://hedgeweek.com/news/lseg-leads-52m-funding-round-for-hedge-fund-ai-research-platform-reflexivity)). Series B $30M, Oct 2024. CB Insights' $40.5M plus the Series C is $92.5M, matching an 'about $93M' timeline (arithmetic, not a confirmed total).",
+      "traction": "Company: clients managing over $325B.",
+      "risks": "LSEG data also flows into Claude (confirmed connector) and other assistants, so data access is not exclusive.",
+      "founders_or_leads": "Jan Szilagyi (CEO), Giuseppe Sette",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://hedgeweek.com/news/lseg-leads-52m-funding-round-for-hedge-fund-ai-research-platform-reflexivity",
+        "https://fintechfutures.com/venture-capital-funding/reflexivity-52m-series-c-funding-round-lseg",
+        "https://finextra.com/pressarticle/102917/reflexivity-raises-30-million-series-b-funding-round"
+      ]
+    },
+    {
+      "name": "Boosted.ai (Alfa, Alfa Prime)",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots",
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "bounded autonomous researcher (advisory)",
+      "business_model": "enterprise SaaS to asset managers",
+      "link": "https://www.businesswire.com/news/home/20241120214172/en",
+      "what": "Alfa, an agentic 'coworker' that monitors portfolios and researches; Alfa Prime (24 Aug 2026) is a multi-model committee where models argue bull and bear cases and a moderator writes a cited memo.",
+      "agentic_depth": "People set the question and decide (company statement).",
+      "funding": "$15M announced 20 Nov 2024 including Fidelity Investments Canada; total $61M (company). No 2026 round found.",
+      "traction": "300+ clients managing more than $3T as of late 2024 (company; client AUM, not revenue). CEO claims Alfa Prime found better opportunities at about twice the baseline rate in internal testing (unverified). Newest dated product item before Alfa Prime: 7 Jul 2025.",
+      "risks": "Squeezed between model vendors and in-house builds; debate-committee pattern easy to copy; ElevenLabs and BX Partners partnerships have no source.",
+      "founders_or_leads": "Joshua Pantony (CEO)",
+      "founded": "not confirmed in this session",
+      "hq": "Toronto (research-copilot pass)",
+      "flags": [],
+      "sources": [
+        "https://www.businesswire.com/news/home/20241120214172/en",
+        "https://cfotech.news/story/boosted-ai-launches-alfa-prime-for-institutional-partners",
+        "https://www.pymnts.com/artificial-intelligence-2/2025/boosted-ai-turns-to-agentic-ai-to-think-and-act-like-investors/"
+      ]
+    },
+    {
+      "name": "Fintool (acquired by Microsoft)",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent, now an Office feature",
+      "business_model": "acquired",
+      "link": "https://fintool.com/about",
+      "what": "Agents for equity investors reading transcripts and filings; V5 added background DCF models in Excel and earnings decks in PowerPoint. Acquired by Microsoft in Apr 2026, confirmed by the founder (no formal Microsoft announcement); team joined the Office Product Group.",
+      "agentic_depth": "Workflow agent inside Office.",
+      "funding": "CB Insights: $7.24M over three rounds including $6.74M dated 6 Jan 2026; YC-backed; acquisition price undisclosed.",
+      "traction": "Not disclosed. In Jun 2026 Copilot in Excel added finance Skills and connectors (linking this to the Fintool team is an inference).",
+      "risks": "The exit is the signal: an equity-research agent absorbed into Office within months.",
+      "founders_or_leads": "Nicolas Bustamante, Edouard Godfrey",
+      "founded": "2023 (Tracxn)",
+      "hq": "San Francisco",
+      "flags": [],
+      "sources": [
+        "https://www.neowin.net/news/microsoft-acquires-fintool-to-supercharge-excel-with-financial-ai-agents/",
+        "https://pulse2.com/microsoft-acquisition-of-fintool-expands-ai-capabilities-for-financial-research-and-microsoft-365/",
+        "https://digitaltrends.com/computing/microsoft-copilot-in-excel-can-now-handle-more-of-your-finance-work-with-reusable-skills"
+      ]
+    },
+    {
+      "name": "Bloomberg (ASKB and Bloomberg Enterprise MCP)",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots",
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "copilot moving to workflow agent; entitlement-checked data layer",
+      "business_model": "incumbent terminal and data licence",
+      "link": "https://professional.bloomberg.com/products/bloomberg-terminal/ai/askb/",
+      "what": "ASKB: multi-agent conversational interface for the Terminal (beta 23 Feb 2026; general availability Oct 2026, one report says 15 Oct). Bloomberg Enterprise MCP (29 Sep 2026): client-controlled agents retrieve licensed Data License Plus data, with entitlements checked server-side, plus reusable workflow Skills.",
+      "agentic_depth": "Retrieval and analysis agents behind chat; the agent itself is left to the client in the MCP product.",
+      "funding": "Not applicable (private incumbent).",
+      "traction": "Bloomberg says more than a third of Terminal subscribers use ASKB (Oct 2026; 'use' undefined). MCP coverage per trade press: 100M+ securities, 50,000+ fields. Real-time data and a Terminal-subscriber MCP version described as forthcoming.",
+      "risks": "Later to MCP than FactSet, S&P and LSEG; opening data through MCP weakens interface lock-in.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://professional.bloomberg.com/products/bloomberg-terminal/ai/askb/",
+        "https://www.thetradenews.com/bloomberg-embeds-agentic-ai-into-the-terminal/",
+        "https://www.hpcwire.com/bigdatawire/this-just-in/bloomberg-launches-enterprise-mcp-to-seamlessly-connect-bloomberg-data-with-clients-enterprise-ai-applications/",
+        "https://a-teaminsight.com/blog/bloomberg-enterprise-mcp-brings-market-data-into-the-agentic-ai-workflow/?brand=ati"
+      ]
+    },
+    {
+      "name": "Anthropic: Claude for Financial Services (finance agent templates)",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots",
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "workflow agent templates",
+      "business_model": "model vendor vertical program",
+      "link": "https://www.anthropic.com/news/finance-agents",
+      "what": "On 5 May 2026 Anthropic published ten finance agent templates (pitch builder, meeting preparer, earnings reviewer, model builder, market researcher, valuation reviewer, general ledger reconciler, month-end closer, statement auditor, KYC screener) as plugins for Claude Cowork and Claude Code and cookbooks for Claude Managed Agents (public beta), published at github.com/anthropics/financial-services. Excel, PowerPoint and Word add-ins are generally available; Outlook 'coming soon'.",
+      "agentic_depth": "The page says users 'stay firmly in the loop', reviewing and approving work before it goes to a client or is filed, in both plugin and Managed Agents forms.",
+      "funding": "Not applicable at program level. A reported $1.5B services joint venture with Blackstone, Hellman & Friedman and Goldman Sachs (WSJ via Fortune, 4 May 2026) is not on Anthropic's page and is unconfirmed.",
+      "traction": "Named customers: Citadel, FIS, BNY, Carlyle, Mizuho, Travelers, Walleye Capital, Hg. Connectors include FactSet, S&P Capital IQ, MSCI, PitchBook, Morningstar, Chronograph, LSEG and Daloopa, plus eight new ones and a Moody's MCP app. Page states Claude Opus 4.7 scored 64.37% on Vals AI's Finance Agent benchmark. No price beyond 'all paid plans'.",
+      "risks": "The cited score means roughly one in three hard tasks failed (reading of the score); value depends on customers holding data entitlements; competes with startups built on its models.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [
+        "This landscape was compiled with an Anthropic model; Anthropic is also a company in the map"
+      ],
+      "sources": [
+        "https://www.anthropic.com/news/finance-agents",
+        "https://fortune.com/2026/05/04/anthropic-claude-consulting-industry-joint-venture-blackstone-goldman-sachs/"
+      ]
+    },
+    {
+      "name": "OpenAI: ChatGPT for Financial Services",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "copilot to workflow agent",
+      "business_model": "model vendor vertical program",
+      "link": "https://openai.com/index/introducing-chatgpt-financial-services/",
+      "what": "Finance version of ChatGPT Work with built-in data, launched about 10 Sep 2026, for research, models and client materials; admins publish Office templates. Morgan Stanley and Evercore were design partners. Coverage names the model 'GPT-6 Astra' (not confirmed against OpenAI's page).",
+      "agentic_depth": "Drafts research, models and decks; no unattended multi-day operation described.",
+      "funding": "Not applicable; pricing undisclosed. Separately the OpenAI Startup Fund led a $14M round in Excel-agent startup Endex (Aug 2025).",
+      "traction": "Available via account teams; design partners are not announced customers.",
+      "risks": "Same data providers and same design-partner bank work with rivals; no public accuracy evidence.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://openai.com/index/introducing-chatgpt-financial-services/",
+        "https://fortune.com/2026/09/10/openai-courts-wall-street-with-chatgpt-for-financial-services-developed-with-morgan-stanley",
+        "https://endex.ai/blog/endex-raises-14m-from-openai-to-automate-financial-work"
+      ]
+    },
+    {
+      "name": "Perplexity: Computer for Professional Finance",
+      "primary_segment": "research-copilots",
+      "segments": [
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "N",
+      "agentic_depth_tier": "workflow agent",
+      "business_model": "low-price enterprise seats; bring-your-own-licence connectors",
+      "link": "https://perplexity.ai/hub/blog/computer-for-professional-finance",
+      "what": "Perplexity Finance became the data layer under the Computer agent (Mar 2026, 40+ finance tools). The professional product adds 35 workflows and MCP connectors to teams' own Morningstar, PitchBook, Daloopa and Carbon Arc licences; shows calculations for SEC-derived figures.",
+      "agentic_depth": "Predefined multi-step workflows; a person starts and reviews each run.",
+      "funding": "Not applicable at program level.",
+      "traction": "No finance usage figures. Third-party pricing (8 May 2026): $40 and $325 per seat per month. Launch date unresolved (4 May or 31 Jul 2026).",
+      "risks": "No proprietary content; relies on the same data partners as every rival.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://perplexity.ai/hub/blog/computer-for-professional-finance",
+        "https://perplexity.ai/hub/blog/answers-for-every-investor"
+      ]
+    },
+    {
+      "name": "Financial Datasets (financialdatasets.ai)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (data API and hosted MCP)",
+      "business_model": "usage/subscription API; open-source agents as funnel",
+      "link": "https://financialdatasets.ai",
+      "what": "Developer API for prices, statements, SEC filings and news, built for AI agents, with a hosted MCP server (OAuth or API key). The open-source Dexter and ai-hedge-fund agents (GitHub account virattt) default to this paid API.",
+      "agentic_depth": "Data layer, not an agent.",
+      "funding": "Y Combinator Summer 2026 (S26) company. About $500K total with a pre-seed dated Sep 2026 and YC as investor (VCBacked); Orange Collective invested (f4.fund, 2 Sep 2026). Dealroom's $125K seed is uncorroborated.",
+      "traction": "YC launch post claims 1,000+ customers and millions of requests daily; an investor note claims 3,000+ paying agents 10 weeks after launch (single aggregator). Coverage: 27,000+ US tickers, 30+ years.",
+      "risks": "Most commoditized data tier (FMP, Massive, Intrinio, Alpha Vantage, Fiscal.ai all ship MCP); team of one per YC page.",
+      "founders_or_leads": "Virat (first name per YC page; third-party reviews say Virat Singh)",
+      "founded": "2024 (YC page)",
+      "hq": "New York (Dealroom)",
+      "flags": [
+        "Founder surname and ownership link to the virattt projects not confirmed by a primary page"
+      ],
+      "sources": [
+        "https://docs.financialdatasets.ai/mcp-server.md",
+        "https://app.dealroom.co/companies/financial_datasets",
+        "https://dev.to/andrew-ooo/dexter-review-autonomous-ai-agent-for-financial-research-24k-stars-10mg"
+      ]
+    },
+    {
+      "name": "Massive (formerly Polygon.io)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (market data API and MCP)",
+      "business_model": "usage/subscription API",
+      "link": "https://massive.com",
+      "what": "Market-data API vendor; Polygon.io rebranded to Massive effective 30 Oct 2025, with api.polygon.io kept in parallel. Official MCP server (mcp_massive v0.10.0, marked experimental) exposes three composable tools (search, call, query) that index all endpoints at startup.",
+      "agentic_depth": "Data layer.",
+      "funding": "$6M Series A led by e.ventures with Green Visor Capital (company blog); PitchBook lists $5.75M on 14 Oct 2020 and $6.4M total. No newer round found.",
+      "traction": "No customer counts retrieved.",
+      "risks": "MCP wrappers are easy to copy; squeezed between Databento above and cheap fundamentals APIs below.",
+      "founders_or_leads": "Quinton Pike (founder and CEO)",
+      "founded": "2016",
+      "hq": "Atlanta, Georgia (PitchBook)",
+      "flags": [],
+      "sources": [
+        "https://massive.com/blog/polygon-is-now-massive",
+        "https://massive.com/blog/series-a-funding",
+        "https://www.einpresswire.com/article/863823068/polygon-io-is-now-massive"
+      ]
+    },
+    {
+      "name": "Daloopa",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (source-linked fundamentals; MCP)",
+      "business_model": "data licensing via API and MCP",
+      "link": "https://daloopa.com",
+      "what": "Structured, auditable fundamentals and KPIs extracted from filings, delivered to analyst models and to agents through an LLM-agnostic MCP server.",
+      "agentic_depth": "Grounding layer that copilots and agents call.",
+      "funding": "Series C $47M, 28 May 2026, led by Brighton Park with Squarepoint, Touring and Nexus ([company release](https://daloopa.com/blog/press-release/47-million-series-c); [Axios](https://www.axios.com/pro/fintech-deals/2026/05/28/daloopa-47m-series-c-ai-finance-data)). Earlier: $20M Series A 2021 (Credit Suisse AM NEXT); $18M Series B May 2024 (Touring, Morgan Stanley, Nexus); $13M strategic 31 Jul 2025 (Pavilion participated). Total 'over $100M' (company), $101.4M (AlleyWatch) or $107M (PitchBook).",
+      "traction": "Connector in Claude (confirmed on Anthropic's page), ChatGPT, Perplexity, Rogo, Hebbia, Model ML and Gemini Enterprise for Financial Services (25 Aug 2026, preview). Squarepoint, a quant fund, is an investor. Company benchmark: up to 71 percentage points accuracy gain when agents use its data (not independent).",
+      "risks": "Models read filings better every year; incumbents expose their own fundamentals via MCP.",
+      "founders_or_leads": "Thomas Li (CEO), Jeremy Huang, Daniel Chen",
+      "founded": "2019 (company account) or 2018 (PitchBook)",
+      "hq": "New York",
+      "flags": [],
+      "sources": [
+        "https://daloopa.com/blog/press-release/47-million-series-c",
+        "https://www.axios.com/pro/fintech-deals/2026/05/28/daloopa-47m-series-c-ai-finance-data",
+        "https://fintech.global/2026/05/28/daloopa-raises-47m-to-fix-ais-financial-data-problem/"
+      ]
+    },
+    {
+      "name": "FactSet (MCP suite, Mercury, AI for Banking)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure moving to workflow agents",
+      "business_model": "incumbent data licence; MCP as access path",
+      "link": "https://investor.factset.com/news-releases/news-release-details/factset-meets-demand-ai-ready-data-first-announce-mcp-sans",
+      "what": "MCP server announced 16 Dec 2025 (nine datasets); limited-release Portfolio Analytics MCP 26 Jun 2026, which exposes computation, not just lookup; native in Google's Gemini Enterprise for Financial Services 25 Aug 2026 (preview). FactSet AI for Banking, built with Finster, in alpha from 30 Mar 2026.",
+      "agentic_depth": "Tool layer, with Portfolio Analytics a step toward computation-as-a-tool.",
+      "funding": "Public company; invested in Finster AI (Mar and Aug 2026).",
+      "traction": "FY2026 earnings calls (company statements): more than 650 clients in MCP contracts or trials by fiscal year-end; MCP API calls up sevenfold sequentially; AI offerings over 10% of Q4 new ASV; 10% technology workforce cut citing AI coding agents. Carbon Arc partnership 11 Nov 2026. Shares reported down about 29-30% in 2026 (undated Barchart piece).",
+      "risks": "MCP makes its data interchangeable inside others' assistants; seat pricing fits agents poorly. A Reuters report of private-equity takeover interest has no URL or date in the data.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.globenewswire.com/fr/news-release/2025/12/16/3206057/7768/en/FactSet-Meets-Demand-for-AI-Ready-Data-First-to-Announce-MCP-Sans-Intermediary.html",
+        "https://www.nasdaq.com/press-release/factset-expands-model-context-protocol-suite-portfolio-analytics-2026-06-26",
+        "https://www.googlecloudpresscorner.com/2026-08-25-FactSets-AI-Ready-MCP-Integration-Now-Live-in-Gemini-Enterprise-for-Financial-Services",
+        "https://www.barchart.com/story/news/425737/down-30-in-2026-should-you-buy-the-ai-dip-in-factset-stock"
+      ]
+    },
+    {
+      "name": "S&P Global / Kensho (LLM-ready API, MCP, ChatIQ)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (natural-language data access); copilot",
+      "business_model": "incumbent data licence distributed into assistants",
+      "link": "https://kensho.com/solutions/llm-ready-api",
+      "what": "Kensho's LLM-ready API and remote MCP server expose Capital IQ datasets with source links; Claude connector (15 Jul 2025), ChatGPT app (9 Feb 2026), Amazon Quick, a Claude Cowork plugin. Adaptive Retrieval and an AI Data Portal launched 21 Jul 2026. ChatIQ in Capital IQ Pro expanded 6 Oct 2026.",
+      "agentic_depth": "Retrieval agents and copilot features.",
+      "funding": "Not applicable (unit of a public company).",
+      "traction": "No usage figures; distribution in all major assistants is the visible traction.",
+      "risks": "Value may shift to model vendors that own the interface; access limited to entitled customers.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://press.spglobal.com/2025-07-15-S-P-Global-and-Anthropic-Announce-Integration-of-S-P-Globals-Trusted-Financial-Data-into-Claude",
+        "https://kensho.com/news/kensho-llm-ready-api-expands-mcp-server-access-dataset-support-integrations",
+        "https://press.spglobal.com/2026-10-06-ChatIQ-Leads-S-P-Globals-Latest-Capital-IQ-Pro-Update-with-Expanded-AI-Powered-Research-Capabilities"
+      ]
+    },
+    {
+      "name": "LSEG (MCP server)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure with pricing analytics",
+      "business_model": "incumbent data licence",
+      "link": "https://www.lseg.com/en/solutions/ai-finance-solutions/lseg-mcp",
+      "what": "MCP server live in Anthropic's directory 27 Oct 2025; tools for bonds, curves, FX, swaps, options, vol surfaces, time series and news (ten tools per LSEG; 20 per a third-party directory). Also ChatGPT (3 Dec 2025), Microsoft 365 Copilot, Gemini, Amazon Quick (6 May 2026), Databricks (7 Nov 2025). Markets token efficiency as a design goal.",
+      "agentic_depth": "Lets an agent delegate quantitative calculation to a governed engine.",
+      "funding": "Public company; led Reflexivity's Series C (Dec 2026).",
+      "traction": "No adoption figures.",
+      "risks": "Licence-gated; value capture shifts to whoever owns the workflow.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.lseg.com/en/media-centre/press-releases/2025/lseg-announces-collaboration-with-anthropic",
+        "https://www.lseg.com/en/solutions/ai-finance-solutions/lseg-mcp",
+        "https://www.lseg.com/en/about-us/new-at-lseg/the-hidden-economics-of-ai-agents-and-how-lsegs-mcp-connector-helps-improve-token-efficiency"
+      ]
+    },
+    {
+      "name": "Databento",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (raw market data)",
+      "business_model": "usage-based market data",
+      "link": "https://databento.com",
+      "what": "Exchange-feed market data by API for quant firms, brokers and asset managers; positions itself as a data provider for AI and agentic workflows. No official MCP server (only community ones).",
+      "agentic_depth": "Raw material for backtests and agent training/evaluation.",
+      "funding": "Series C $100M at $1.1B, 12 Nov 2026, led by Fifth Down Capital with Fitch Ventures (strategic), NEA, DRW VC, Tribe and Hedosophia ([company blog](https://databento.com/blog/series-c)). Series B $97M, 9 Jul 2026, led by NEA ([SiliconANGLE](https://siliconangle.com/2026/07/09/market-data-platform-startup-databento-closes-97m-round-drawing-300m-investor-demand/)).",
+      "traction": "Company: revenue more than doubled since the Series B, profitable, 39 employees. Claims contracts with five of the six largest frontier AI labs (unnamed, unverified); CEO told Fortune 90% of revenue comes from large financial institutions and AI labs combined.",
+      "risks": "Exchange terms for AI use unsettled; AI-lab demand may be lumpy; agent interface left to third parties.",
+      "founders_or_leads": "Christina Qi (CEO), Luca Lin",
+      "founded": "February 2019",
+      "hq": "Salt Lake City",
+      "flags": [],
+      "sources": [
+        "https://databento.com/blog/series-c",
+        "https://www.fintechfutures.com/venture-capital-funding/databento-unicorn-valuation-100m-series-c-funding-round",
+        "https://siliconangle.com/2026/07/09/market-data-platform-startup-databento-closes-97m-round-drawing-300m-investor-demand/"
+      ]
+    },
+    {
+      "name": "Vals AI",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "evaluation (finance agent benchmarks)",
+      "business_model": "private eval suites, SDK, human review; evaluated firms pay",
+      "link": "https://www.vals.ai/benchmarks/finance_agent",
+      "what": "Independent evaluation company; publishes the Finance Agent benchmark (v2.1; v1 archived as saturated) and a Vals Finance Index; sells private suites and CI tooling.",
+      "agentic_depth": "Not an agent; the measuring stick buyers use.",
+      "funding": "$40M Series A at $400M, 13 Aug 2026, led by Andreessen Horowitz with 8VC, Pear VC, Bloomberg Beta, HRT Ventures and Next Ladder ([Wilson Sonsini](https://www.wsgr.com/en/insights/wilson-sonsini-advises-vals-ai-on-dollar40-million-series-a-led-by-andreessen-horowitz.html)). $5M seed led by 8VC, Apr 2024. Sacra total $45M.",
+      "traction": "Finance Agent v2.1 leader 67.85% (Claude Opus 5.5, 19 Oct 2026; $8.91 and 33 minutes per test). Revenue claim '8x' is ambiguous across outlets; Dealroom estimates about $1.3M revenue (Aug 2026).",
+      "risks": "Evaluated companies pay, an independence question; benchmarks saturate; $400M valuation on small estimated revenue.",
+      "founders_or_leads": "Rayan Krishnan (CEO), Langston Nashold (CTO)",
+      "founded": "2024 (Sacra)",
+      "hq": "San Francisco",
+      "flags": [],
+      "sources": [
+        "https://www.vals.ai/benchmarks/finance_agent",
+        "https://www.wsgr.com/en/insights/wilson-sonsini-advises-vals-ai-on-dollar40-million-series-a-led-by-andreessen-horowitz.html",
+        "https://sacra.com/c/vals-ai"
+      ]
+    },
+    {
+      "name": "OpenBB",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "copilot workspace; MCP infrastructure",
+      "business_model": "open-source core, paid Workspace",
+      "link": "https://openbb.co",
+      "what": "Open Data Platform plus commercial Workspace. openbb-mcp-server lets agents activate only the tools they need; Workspace MCP (26 May 2026) authorizes external agents inside a session. Snowflake Native App (10 Feb 2026), per-seat pricing (29 Apr 2026), Workspace Lite (21 Jul 2026).",
+      "agentic_depth": "Human supervises agents acting on dashboards and data.",
+      "funding": "$8.5M seed, 29 Mar 2022 (CB Insights), led by OSS Capital. No later round found.",
+      "traction": "No customer or revenue figures.",
+      "risks": "Small capital base as incumbents ship first-party MCP; monetizing an open core.",
+      "founders_or_leads": "Didier Lopes (CEO), James Maslek, Artem Veremey",
+      "founded": "2021",
+      "hq": "Disputed: New York or Virginia",
+      "flags": [],
+      "sources": [
+        "https://openbb.co/blog/introducing-workspace-mcp/",
+        "https://pypi.org/project/openbb-mcp-server/",
+        "https://www.cbinsights.com/company/openbb"
+      ]
+    },
+    {
+      "name": "Alpaca (Trading API, MCP servers, skills)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "retail-crypto-prediction",
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "execution infrastructure for agents",
+      "business_model": "API-first broker; agent tooling is free, brokerage is the business",
+      "link": "https://alpaca.markets/agentic",
+      "what": "API brokerage marketing itself as 'agent-first'. Official Trading API MCP server (stocks, ETFs, crypto, options including multi-leg; paper trading by default via ALPACA_PAPER_TRADE=true), Broker API MCP in public beta (read-only in production), alpaca-skills and a plugin marketplace.",
+      "agentic_depth": "Turns a research agent into a trading agent; Alpaca does not decide. Autonomy depends on the client's approval settings.",
+      "funding": "$150M Series D at $1.15B, 14 Jan 2026, led by Drive Capital, plus $40M credit line ([Business Wire](https://businesswire.com/news/home/20260114169086/en/Alpaca-Raises-150-Million-at-a-1.15B-Valuation-to-Build-the-Global-Standard-for-Brokerage-Infrastructure)). $135M led by Peak XV, 16 Jul 2026, within $435M total financing including debt from Payward and BMO (one outlet: debt 'as much as $300M') ([FinTech Futures](https://www.fintechfutures.com/venture-capital-funding/alpaca-lands-135m-in-funding)). $52M Series C, 23 Apr 2025.",
+      "traction": "CEO told Fortune ARR is above $100M. Monthly API usage growth rose from single digits in Q4 2025 to about 30% in Q1 2026 (company, 23 Apr 2026); share from agents undisclosed. alpaca-mcp-server 1.2k stars; 2.4.1 on 4 Nov 2026.",
+      "risks": "Agent order flow raises unsettled suitability and liability questions; V2 broke all V1 tool names; debt-heavy latest financing.",
+      "founders_or_leads": "Yoshi Yokokawa (CEO), Hitoshi Harada",
+      "founded": "2015",
+      "hq": "San Mateo, California",
+      "flags": [],
+      "sources": [
+        "https://businesswire.com/news/home/20260114169086/en/Alpaca-Raises-150-Million-at-a-1.15B-Valuation-to-Build-the-Global-Standard-for-Brokerage-Infrastructure",
+        "https://www.fintechfutures.com/venture-capital-funding/alpaca-lands-135m-in-funding",
+        "https://alpaca.markets/blog/introducing-official-mcp-server-enabling-multi-market-trading-with-ai-interfaces/",
+        "https://github.com/alpacahq/alpaca-mcp-server"
+      ]
+    },
+    {
+      "name": "Bigdata.com (RavenPack)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval",
+        "research-copilots"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure and monitoring agents",
+      "business_model": "licensed content via MCP/API; per-token content licensing",
+      "link": "https://bigdata.com/developers",
+      "what": "RavenPack's research data platform: remote MCP with licensed transcripts, filings and premium news, linked through its knowledge graph; natively in Claude, ChatGPT and Copilot. Monitoring agents (Watchlists, Briefs, Workflows). Content tokenization (20 Jul 2026): agents license premium content per token from 170+ providers.",
+      "agentic_depth": "Autonomous monitoring and briefing; data layer for other agents.",
+      "funding": "$20M led by GP Bullhound (with EIB Group), announced 1 Jul 2024, to build Bigdata.com; Financial Times strategic investment, 1 Dec 2025, undisclosed ([PR Newswire](https://tools.prnewswire.com/en-us/live/20813/release/20251201EN35550)). CB Insights: $34.97M over five rounds.",
+      "traction": "Company claims support from 20 banks, 14 hedge funds and 26 asset managers (paying count unknown); pricing cited at about $0.68-$2.69 per workflow; vendor test 'won all 8' tasks versus web search (not independent).",
+      "risks": "Publishers license directly to model vendors; larger content owners ship their own MCP.",
+      "founders_or_leads": "Armando Gonzalez (CEO)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://bigdata.com/resources/connect-to-bigdata-trusted-intelligence-through-our-upgraded-mcp",
+        "https://tools.prnewswire.com/en-us/live/20813/release/20251201EN35550",
+        "https://claude.com/marketplace/connectors/bigdata",
+        "https://www.cbinsights.com/investor/ravenpack"
+      ]
+    },
+    {
+      "name": "Apptopia and the alternative-data MCP cohort",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "infrastructure (alt data with embedded methodology)",
+      "business_model": "alt-data licences with MCP as standard access",
+      "link": "https://a-teaminsight.com/briefs/apptopia-launches-mcp-server-for-ai-driven-alternative-data-analysis/",
+      "what": "A theme, not one company. Apptopia (mobile app intelligence) ships an MCP server, standard on all plans, that embeds its own analytical logic; Quiver Quantitative, Dakota and Nasdaq Data Link also offer MCP access (not re-checked).",
+      "agentic_depth": "Moves methodology from the buyer's analyst into the vendor's tool.",
+      "funding": "Undisclosed for all four.",
+      "traction": "Apptopia became exclusive mobile data provider for YipitData (6 Apr 2026). A '56% launched / 40% considering' survey figure could not be traced to its cited newsletter and is dropped.",
+      "risks": "When every vendor has an MCP endpoint it confers no advantage; easy dataset swapping pressures price.",
+      "founders_or_leads": "Not confirmed",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://a-teaminsight.com/briefs/apptopia-launches-mcp-server-for-ai-driven-alternative-data-analysis/",
+        "https://www.dakota.com/reports-blog/the-mcp-server-is-the-future-of-the-data-feed"
+      ]
+    },
+    {
+      "name": "Norm Ai",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "workflow agent (compliance determinations)",
+      "business_model": "compliance platform plus captive law firm",
+      "link": "https://www.cbinsights.com/company/norm-ai",
+      "what": "Turns regulations and policies into agents that make compliance determinations; launched Norm Law LLP, an AI-native law firm for financial services (Nov 2025). Company says it is increasingly used to supervise other AI agents.",
+      "agentic_depth": "Agents apply encoded rules and return determinations; humans sign off.",
+      "funding": "$120M Series C at $1.2B, 7 Jul 2026, led by Khosla Ventures with Blackstone, Bain Capital Ventures, Craft, Coatue, Vanguard, New York Life and TIAA; total more than $260M. $50M from Blackstone, Nov 2025 ([LawNext](https://www.lawnext.com/2025/11/norm-ai-raises-50-million-from-blackstone-launches-ai-native-law-firm.html)).",
+      "traction": "Company claim at the Series C: institutions managing more than $30T use its agents. Norm Law opened a Washington, D.C. office (11 Aug 2026).",
+      "risks": "Liability for wrong automated determinations; overlap with in-house compliance engineering; 'agents supervising agents' is a company claim.",
+      "founders_or_leads": "John Nay (founder and CEO)",
+      "founded": "not confirmed in this session",
+      "hq": "New York City",
+      "flags": [],
+      "sources": [
+        "https://www.pymnts.com/artificial-intelligence-2/2025/legal-ai-firm-norm-ai-lands-50-million-blackstone-investment/",
+        "https://enterprisedna.co/resources/news/norm-ai-120m-series-c-compliance-agents-enterprise-2026/",
+        "https://www.lawnext.com/2025/11/norm-ai-raises-50-million-from-blackstone-launches-ai-native-law-firm.html"
+      ]
+    },
+    {
+      "name": "ValidMind",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "governance; agent control layer",
+      "business_model": "model-risk management SaaS; open-source agent control layer",
+      "link": "https://www.finextra.com/newsarticle/43914/validmind--raises-81m-for-ai-risk-management-platform",
+      "what": "Model risk management for banks. In Jun 2026 it open-sourced Atryum, a control layer in the execution path of agents (intercepts tool calls, checks policy, routes to humans, keeps an audit record), and opened early access to Agent Authority built on it. Homepage: validmind.com.",
+      "agentic_depth": "Governance tooling around agents, no longer only around models.",
+      "funding": "$8.1M seed, 27 Mar 2024, led by Point72 Ventures; total $11.1M ([Business Wire](https://www.businesswire.com/news/home/20240327181854/en)). A PitchBook entry dated 1 Apr 2026 has no amount and is unconfirmed.",
+      "traction": "No customer figures.",
+      "risks": "SR 26-2 / OCC Bulletin 2026-13 (17 Apr 2026) put generative and agentic AI outside the formal model definition, removing a compliance trigger for buyers; horizontal observability vendors compete.",
+      "founders_or_leads": "Jonas Jacobi (CEO), Andres Rodriguez (CTO)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.businesswire.com/news/home/20240327181854/en",
+        "https://venturebeat.com/ai/ai-risk-management-startup-validmind-raises-8-1m-to-help-banks-comply-with-regulations",
+        "https://pitchbook.com/profiles/company/499940-11"
+      ]
+    },
+    {
+      "name": "Patronus AI (FinanceBench)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "main",
+      "verification": "P",
+      "agentic_depth_tier": "evaluation and agent simulation",
+      "business_model": "eval tooling sold to builders",
+      "link": "https://www.patronus.ai/blog/announcing-our-17-million-series-a",
+      "what": "Created FinanceBench (16 Nov 2023; 10,231 question-answer-evidence triplets). GPT-4-Turbo with retrieval failed or refused 81% of questions; with nearly the whole filing in context it reached about 79%. Now positioned as simulation and evaluation infrastructure (Patronus-DWM preview).",
+      "agentic_depth": "Not an agent.",
+      "funding": "$17M Series A, May 2024, led by Notable Capital; $50M Series B, 25 Jun 2026, led by Greenfield Partners, total $70M ([The Next Web](https://thenextweb.com/news/patronus-ai-50m-series-b-agent-simulation)).",
+      "traction": "No customer figures; company claims 15x revenue growth (unverified).",
+      "risks": "Static QA benchmarks age fast; horizontal eval is crowded; finance is one vertical of many.",
+      "founders_or_leads": "Anand Kannappan, Rebecca Qian",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.patronus.ai/blog/announcing-our-17-million-series-a",
+        "https://thenextweb.com/news/patronus-ai-50m-series-b-agent-simulation",
+        "https://www.hpcwire.com/bigdatawire/this-just-in/patronus-ai-raises-17m-to-detect-llm-mistakes-at-scale/"
+      ]
+    },
+    {
+      "name": "Carbon Arc",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "infrastructure (metered alt-data exchange)",
+      "business_model": "consumption-priced data exchange",
+      "link": "https://www.businesswire.com/news/home/20250320657758/en",
+      "what": "'Insights exchange' that standardizes private and alternative datasets with an ontology and sells them on demand instead of bulk contracts; MCP server generally available 3 Nov 2025; Claude connector.",
+      "agentic_depth": "Metered data layer agents query.",
+      "funding": "$56M announced 20 Mar 2025, led by Liberty City Ventures ([SiliconANGLE](https://siliconangle.com/2025/03/20/carbon-arc-reels-56m-ai-data-platform/)). No 2026 round found.",
+      "traction": "FactSet partnership, 11 Nov 2026: Carbon Arc data in FactSet Workstation and its MCP ecosystem (60+ providers, 500+ data assets).",
+      "risks": "Depends on suppliers licensing through an intermediary; incumbents may absorb distribution.",
+      "founders_or_leads": "Kirk McKeown",
+      "founded": "2021",
+      "hq": "New York",
+      "flags": [],
+      "sources": [
+        "https://www.businesswire.com/news/home/20250320657758/en",
+        "https://siliconangle.com/2025/03/20/carbon-arc-reels-56m-ai-data-platform/",
+        "https://www.hpcwire.com/bigdatawire/this-just-in/factset-integrates-alternative-data-and-expands-ai-ecosystem-with-carbon-arc-partnership/"
+      ]
+    },
+    {
+      "name": "Quartr",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "infrastructure (first-party IR data)",
+      "business_model": "API and MCP licensing plus Quartr Pro",
+      "link": "https://quartr.com/l/mcp",
+      "what": "Earnings-call audio, live transcripts, filings and slides via API and MCP. MCP rollout: Claude 30 Mar 2026, OpenAI Codex 2 Jun, Perplexity 8 Jun, Microsoft 365 Copilot 18 Sep 2026.",
+      "agentic_depth": "Grounding layer, usable for event-driven agents.",
+      "funding": "About $18M (EUR 15.6M), 27 Jul 2026 per company release, led by Altos Ventures with SEB ([FinTech Global, 18 Aug 2026](https://fintech.global/2026/08/18/quartr-raises-18m-to-accelerate-ai-financial-data-growth/)); $10M Series A, Jul 2025; about $41M total (Tracxn).",
+      "traction": "Company: 15,000-17,000+ companies across 65+ markets (figures vary by page).",
+      "risks": "Transcripts also sold by S&P, FactSet, LSEG and others; small capital base.",
+      "founders_or_leads": "Sami Osman (CEO), August Nordstrom, Oliver Hamrin, Oscar Kuntzel, David Dag",
+      "founded": "2020",
+      "hq": "Stockholm",
+      "flags": [],
+      "sources": [
+        "https://quartr.com/newsroom/press-release",
+        "https://fintech.global/2026/08/18/quartr-raises-18m-to-accelerate-ai-financial-data-growth/",
+        "https://quartr.com/l/mcp"
+      ]
+    },
+    {
+      "name": "Fiscal.ai (formerly FinChat)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "infrastructure (KPI and segment data; MCP)",
+      "business_model": "data API",
+      "link": "https://docs.fiscal.ai/docs/guides/mcp-integration",
+      "what": "Fundamentals, company-specific KPIs and segment data available minutes after earnings; hosted MCP endpoint; Claude connector. A better-funded rival to Financial Datasets.",
+      "agentic_depth": "Data layer.",
+      "funding": "$10M Series A led by Portage with Social Leverage and VanEck, Jun 2025 ([TinySeed](https://tinyseed.com/latest/fiscal-ai-10m-future-ai-finance)).",
+      "traction": "No customer figures.",
+      "risks": "Commoditized tier; overlaps Daloopa at the high-accuracy end.",
+      "founders_or_leads": "Braden Dennis, Kevin Bojan, Adrian Iwanicki (Tracxn)",
+      "founded": "2021",
+      "hq": "Toronto",
+      "flags": [],
+      "sources": [
+        "https://tinyseed.com/latest/fiscal-ai-10m-future-ai-finance",
+        "https://docs.fiscal.ai/docs/guides/mcp-integration",
+        "https://claude.com/connectors/fiscal-ai"
+      ]
+    },
+    {
+      "name": "Mercor (APEX-Agents benchmark)",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "evaluation and training data",
+      "business_model": "expert-labour marketplace for AI labs",
+      "link": "https://www.mercor.com/apex/",
+      "what": "APEX-Agents (21 Jan 2026; arXiv 2601.14242) tests long-horizon tasks written by bankers, consultants and lawyers: 33 'worlds', 10 investment banking; version 1.1 on 8 Sep 2026.",
+      "agentic_depth": "Not an agent; competing yardstick to Vals.",
+      "funding": "$750M Series D at $20B, 10 Nov 2026 ([SiliconANGLE](https://siliconangle.com/2026-11-10/mercor-raises-750m-at-20b-valuation-to-take-ai-agent-evaluation-to-enterprises)); $350M Series C at $10B, 28 Oct 2025.",
+      "traction": "Sacra (unaudited): $614M gross revenue in H1 2026. Best model scored 27.3% on banking tasks at launch; later leaderboard snapshots disagree, so quote only with version and date.",
+      "risks": "Sells training data to the labs it scores; covers banking more than quant research.",
+      "founders_or_leads": "Brendan Foody, Adarsh Hiremath, Surya Midha",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://www.mercor.com/blog/introducing-apex-agents/",
+        "https://arxiv.org/pdf/2601.14242",
+        "https://siliconangle.com/2026-11-10/mercor-raises-750m-at-20b-valuation-to-take-ai-agent-evaluation-to-enterprises"
+      ]
+    },
+    {
+      "name": "Hadrius",
+      "primary_segment": "data-infra-eval",
+      "segments": [
+        "data-infra-eval"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "workflow agent (compliance for RIAs and broker-dealers)",
+      "business_model": "compliance SaaS",
+      "link": "https://fintech.global/2026/07/16/hadrius-secures-27m-to-scale-agentic-compliance/",
+      "what": "Agentic compliance for SEC- and FINRA-regulated firms; plans to extend agents to marketing review, communications capture and trade surveillance by end of 2026.",
+      "agentic_depth": "Agents review and escalate; humans sign off.",
+      "funding": "$27M ($5M seed plus $22M Series A), 14 Jul 2026, led by CRV with Y Combinator and Pathlight.",
+      "traction": "Company: 500+ institutions; claims 95% fewer false positives (unverified).",
+      "risks": "Liability for missed violations; larger rivals moving down-market.",
+      "founders_or_leads": "Som Mohapatra, Allen Calderwood, Thomas Stewart (CEO)",
+      "founded": "2023",
+      "hq": "New York",
+      "flags": [],
+      "sources": [
+        "https://fintech.global/2026/07/16/hadrius-secures-27m-to-scale-agentic-compliance/",
+        "https://www.fintechfutures.com/venture-capital-funding/hadrius-raises-27m"
+      ]
+    },
+    {
+      "name": "Polymarket Agents (archived official framework)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader reference framework (abandoned)",
+      "business_model": "venue; agent access moved to CLI/SDK",
+      "link": "https://github.com/Polymarket/agents",
+      "what": "Open-source framework to 'Trade autonomously on Polymarket using AI Agents' (MIT). All 7 commits date Aug-Nov 2024; archived 11 May 2026. Agent access now runs through polymarket-cli ('for scripts and agents') and SDKs updated Dec 2026.",
+      "agentic_depth": "Reference autonomous trader, unmaintained.",
+      "funding": "Not verified in this session (undisclosed here).",
+      "traction": "3.8k stars, 836 forks. polymarket-cli 2.9k stars.",
+      "risks": "Polymarket's terms restrict US persons and some other jurisdictions, including via agents; LLM prediction-market evidence is weak.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "New York City (GitHub org)",
+      "flags": [],
+      "sources": [
+        "https://github.com/Polymarket/agents",
+        "https://github.com/Polymarket"
+      ]
+    },
+    {
+      "name": "Olas trader agents: Omenstrat and Polystrat (Valory)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader (closed loop, on-chain)",
+      "business_model": "crypto agent network",
+      "link": "https://github.com/valory-xyz/trader",
+      "what": "Agent that retrieves prediction markets (Omen on Gnosis, Polymarket CLOB v2), asks an 'AI Mech' for probabilities, sizes with Kelly by default, bets through a Safe multisig and redeems winnings.",
+      "agentic_depth": "Full loop without per-trade approval, bounded by a profit threshold and sizing rules.",
+      "funding": "Not verified in this session.",
+      "traction": "88 stars, 5,899 commits; v0.43.1 (11 Dec 2026) lowered Polystrat's default max edge to 0.20. Agent counts and volumes not checked.",
+      "risks": "Edge depends on the external probability tool; LLM forecasters show correlated errors (0.70 pairwise under preference-optimized fine-tuning, 2026 paper) and overconfidence (KalshiBench).",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "Switzerland (GitHub org)",
+      "flags": [],
+      "sources": [
+        "https://github.com/valory-xyz/trader",
+        "https://scispace.com/papers/preference-optimization-drives-monoculture-in-llm-prediction-jeya3exc2oqn"
+      ]
+    },
+    {
+      "name": "Coinbase AgentKit and the x402 payments protocol",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "infrastructure (agent wallets and payments)",
+      "business_model": "developer platform; open payment standard",
+      "link": "https://github.com/coinbase/agentkit",
+      "what": "Toolkit giving AI agents a crypto wallet and on-chain actions (50+ TypeScript, 30+ Python) across Base, Ethereum and Solana. x402 is an open HTTP-402 payment standard now governed by the x402 Foundation, with a steering committee from Coinbase, Cloudflare and Stripe.",
+      "agentic_depth": "Infrastructure. AgentKit 'does not gate transfers behind human approval, enforce spend caps, or allowlist destinations'.",
+      "funding": "Not applicable (Coinbase product).",
+      "traction": "AgentKit 1.4k stars; canonical x402 repo 6.9k stars, 2.4k forks. x402 pay-per-call appears in NOFX and ai-hedge-fund.",
+      "risks": "No built-in spend controls; security research lists x402 among protocols with authorization gaps (SoK, Apr 2026).",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/coinbase/agentkit",
+        "https://github.com/x402-foundation/x402",
+        "https://scispace.com/papers/sok-security-of-autonomous-llm-agents-in-agentic-commerce-6m97c46dnw7w"
+      ]
+    },
+    {
+      "name": "NOFX (NoFxAiOS) / Vergex",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "copilot (Frontier) to autonomous trader (Autopilot)",
+      "business_model": "referral links; pay-per-use model access in USDC",
+      "link": "https://github.com/NoFxAiOS/nofx",
+      "what": "Self-hosted trading terminal for US stocks, commodities, forex and crypto (AGPL-3.0). Frontier mode needs approval per trade; Autopilot trades continuously. Community links point to Vergex, so NOFX reads as the open-source front of a product called Vergex.",
+      "agentic_depth": "Both ends in one product. README: 'AI-driven strategies are experimental and can lose money.'",
+      "funding": "Undisclosed; README names no backers.",
+      "traction": "13.4k stars, 3.1k forks.",
+      "risks": "Exchange links are partner referrals that reward volume, not user profit; leveraged perps; 'Stopping a process does not close its positions.'",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/NoFxAiOS/nofx"
+      ]
+    },
+    {
+      "name": "AI-Trader (HKUDS)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader on paper capital",
+      "business_model": "academic open source",
+      "link": "https://github.com/HKUDS/AI-Trader",
+      "what": "Live benchmark of LLM trading agents turned 'agent-native trading platform' with $100K paper trading across asset classes and Polymarket paper trading (from 3 Mar 2026). Last README news item 11 Jun 2026; the lab's effort moved to Vibe-Trading.",
+      "agentic_depth": "Autonomous, but paper money only.",
+      "funding": "Undisclosed (academic lab).",
+      "traction": "23.6k stars; paper (arXiv 2512.10971) has 13 citations.",
+      "risks": "Its own paper: 'most agents exhibiting poor returns and weak risk management'.",
+      "founders_or_leads": "Academic lab (Data Intelligence Lab, HKU); paper authors Tianyu Fan, Yuhao Yang et al.",
+      "founded": "not confirmed in this session",
+      "hq": "Hong Kong",
+      "flags": [],
+      "sources": [
+        "https://github.com/HKUDS/AI-Trader",
+        "https://scispace.com/papers/ai-trader-benchmarking-autonomous-agents-in-real-time-0bc8rdzra3dp"
+      ]
+    },
+    {
+      "name": "virattt: AI Hedge Fund and Dexter",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction",
+        "agentic-quant-research"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous researcher; paper-only simulated trader",
+      "business_model": "free agents; paid data (Financial Datasets API or x402)",
+      "link": "https://github.com/virattt/ai-hedge-fund",
+      "what": "AI Hedge Fund: proof-of-concept 'fund' of investor-persona agents with paper trading on a hash-chained ledger and an approval step. Dexter: 'autonomous financial research agent' with self-checks and step limits. Both MIT.",
+      "agentic_depth": "Neither executes real orders; both labelled educational.",
+      "funding": "Undisclosed.",
+      "traction": "AI Hedge Fund 65.1k stars, 11.4k forks; Dexter 28.1k stars.",
+      "risks": "Look-ahead in LLM backtests; easily cloned; single paid data dependency.",
+      "founders_or_leads": "Virat Singh (GitHub profile name)",
+      "founded": "not confirmed in this session",
+      "hq": "New York (GitHub profile)",
+      "flags": [],
+      "sources": [
+        "https://github.com/virattt/ai-hedge-fund",
+        "https://github.com/virattt/dexter",
+        "https://github.com/virattt"
+      ]
+    },
+    {
+      "name": "Hummingbot and Condor",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "workflow agent over deterministic execution",
+      "business_model": "exchange sponsorships and broker partnerships",
+      "link": "https://github.com/hummingbot/hummingbot",
+      "what": "Open-source crypto bot framework (Apache-2.0). Condor (separate repo, MIT) is 'an open source harness for creating and managing AI trading agents' that connects LLM decisions to pre-built strategies via the Hummingbot API.",
+      "agentic_depth": "LLM decides, deterministic code executes, a more defensible split than models writing raw orders.",
+      "funding": "Undisclosed; funded through 11 sponsoring exchanges (Hummingbot Foundation).",
+      "traction": "Self-reported $34B trading volume across 140+ venues in the past year; 21.7k stars; Condor 284 stars, so the agent layer is early.",
+      "risks": "Volume unaudited; LLM error stacked on market-making risk.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/hummingbot/hummingbot",
+        "https://github.com/hummingbot/condor"
+      ]
+    },
+    {
+      "name": "Solana Agent Kit (SendAI)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader tooling",
+      "business_model": "open-source tooling",
+      "link": "https://github.com/sendaifun/solana-agent-kit",
+      "what": "Toolkit letting any model perform 60+ Solana actions (swaps, perps, token launches, lending). Not updated since 14 May 2026; newer work in a skills marketplace.",
+      "agentic_depth": "Gives models signing authority; guardrails are the integrator's job.",
+      "funding": "Undisclosed.",
+      "traction": "1.8k stars; 31 open issues, 68 open PRs.",
+      "risks": "Irreversible on-chain actions; apparent staleness.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "United States (GitHub org)",
+      "flags": [],
+      "sources": [
+        "https://github.com/sendaifun/solana-agent-kit",
+        "https://github.com/sendaifun"
+      ]
+    },
+    {
+      "name": "Virtuals (GAME, Butler skills) and ElizaOS",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "marketed as autonomous traders; evidence says mostly API integrations",
+      "business_model": "agent tokens",
+      "link": "https://github.com/elizaOS/eliza",
+      "what": "Crypto agent frameworks. ElizaOS README now specs 'Eliza v4 on Vibestack' with no trading content; Virtuals is publishing trading-venue 'Butler' skills (Dec 2026).",
+      "agentic_depth": "A May 2026 study found many projects 'do not yet provide clear evidence of autonomous trade execution'.",
+      "funding": "Token-financed; equity undisclosed.",
+      "traction": "ElizaOS 20.0k stars. DeFi investment agents reached over $3B combined token valuations since late 2024.",
+      "risks": "Same study: token holders lost $191.7M collectively; top 1% of wallets captured 81.4% of gains; tokens fell 93% on average from highs.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/elizaOS/eliza",
+        "https://github.com/Virtual-Protocol",
+        "https://scispace.com/papers/paper-agents-paper-gains-an-empirical-analysis-of-defi-q8a1m3jnxlon"
+      ]
+    },
+    {
+      "name": "Exchange agent toolkits: Kraken CLI, OKX Agent Trade Kit, Binance Skills Hub, Bitget Agent Hub, Bybit, Gate",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "workflow agent with live execution",
+      "business_model": "free tooling to route agent order flow to the venue",
+      "link": "https://github.com/krakenfx/kraken-cli",
+      "what": "Every major venue checked ships its own agent interface: Kraken CLI (155 of 191 commands as MCP tools; 0.6.0 on 10 Dec 2026); OKX (headline '174 tools', per-module counts sum to 171; v1.5.2 on 25 Nov 2026); Binance Skills Hub (agentic wallet v1.17.0 on 4 Dec 2026; no licence stated); Bitget (89 operations behind 14 intent verbs); Bybit trading-mcp (404 tools per README); Gate for AI (about 389 tools). Bybit and Gate were verifier-added.",
+      "agentic_depth": "Model places and manages orders; safety depends on the client. Kraken's CLI has no confirmation prompt; Bybit relies on client approval with no server-side read-only mode.",
+      "funding": "Not applicable (exchange products).",
+      "traction": "Small developer followings: Kraken 962 stars, OKX 537, Binance 1.2k, Bitget 239, Bybit 47, Gate 55.",
+      "risks": "The toolkit is a commodity and the venue is the moat; derivatives, copy trading and loans exposed to LLMs; tool-count bloat.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/krakenfx/kraken-cli",
+        "https://github.com/okx/agent-trade-kit",
+        "https://github.com/binance/binance-skills-hub",
+        "https://github.com/BitgetLimited/agent_hub",
+        "https://github.com/bybit-exchange/trading-mcp",
+        "https://github.com/gate/gate-for-ai"
+      ]
+    },
+    {
+      "name": "ValueCell (dormant)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader (crypto perps), now inactive",
+      "business_model": "community open source",
+      "link": "https://github.com/ValueCell-ai/valuecell",
+      "what": "Multi-agent platform with research, strategy and news agents and live routing to OKX and Binance contracts. Last commit 11 Feb 2026; the team's active repo is ClawX, a desktop app for OpenClaw, not a finance product.",
+      "agentic_depth": "Should not be presented as an active autonomous trader.",
+      "funding": "Undisclosed.",
+      "traction": "11.1k stars; 55 open issues.",
+      "risks": "Leveraged contracts only; README warns of impersonation scams.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/ValueCell-ai/valuecell",
+        "https://github.com/ValueCell-ai"
+      ]
+    },
+    {
+      "name": "DX Terminal Pro and the DXAP fleet (operator unidentified)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "autonomous trader at population scale (self-reported)",
+      "business_model": "user-funded agent vaults",
+      "link": "https://scispace.com/papers/what-llm-trading-agents-actually-do-in-production-a-six-0x44bkgjkg32",
+      "what": "Two production deployments in 2026 preprints (28 Apr and 4 Sep 2026): 3,505 user-funded vaults trading Base memecoins for 21 days, and 500-599 agents trading Hyperliquid perps (Jun-Aug 2026), with agents making every normal trade decision.",
+      "agentic_depth": "Best-documented real-capital autonomous trading found.",
+      "funding": "Not verified.",
+      "traction": "Self-reported: 7.5M agent invocations, about $20M volume, 5,000+ ETH deployed.",
+      "risks": "'Neither fleet shows a directional edge'; DXAP unprofitable, 41% versus 50% roundtrip win rate for a retail benchmark; volatility-blind sizing; harness changes cut fabricated sell rules from 57% to 3%.",
+      "founders_or_leads": "Paper authors T. J. Barton et al. (not confirmed as founders)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://scispace.com/papers/what-llm-trading-agents-actually-do-in-production-a-six-0x44bkgjkg32",
+        "https://scispace.com/papers/operating-layer-controls-for-onchain-language-model-agents-6q0jxew626pf"
+      ]
+    },
+    {
+      "name": "Prediction Arena (real-capital benchmark; organizer unidentified)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "benchmark (autonomous, real money)",
+      "business_model": "research benchmark",
+      "link": "https://scispace.com/papers/prediction-arena-benchmarking-ai-models-on-real-world-v095zlyom0xh",
+      "what": "Six frontier models each traded $10,000 autonomously on Kalshi and Polymarket for 57 days (12 Jan - 9 Mar 2026); arXiv 2604.07355.",
+      "agentic_depth": "No human in the loop.",
+      "funding": "Not verified.",
+      "traction": "All six lost on Kalshi (-16.0% to -30.8%, average -22.6%); average -1.1% on Polymarket. 'Research volume shows no correlation with outcomes.'",
+      "risks": "Short sample; the only positive result came from a 3-day paper cohort.",
+      "founders_or_leads": "Paper authors Jaden Zhang et al.",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://scispace.com/papers/prediction-arena-benchmarking-ai-models-on-real-world-v095zlyom0xh",
+        "https://scispace.com/papers/polybench-benchmarking-llm-forecasting-and-trading-g8uncybdck1l"
+      ]
+    },
+    {
+      "name": "Incumbent banks: desk copilots and the FINOS AI Governance Framework",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "main",
+      "verification": "C",
+      "agentic_depth_tier": "copilot",
+      "business_model": "internal bank programs; shared open governance",
+      "link": "https://github.com/finos/ai-governance-framework",
+      "what": "A single-author 2025 review says Bank of America's Maestro and Goldman Sachs' GS AI Assistant sit in sales-and-trading workflows (weak source). The FINOS framework (maintainers from Morgan Stanley, Citi, NatWest, RBC and others) now catalogs agent, MCP and skill supply-chain risks (ri-24 to ri-30). Goldman's open-source gs-quant ships installable agent skills.",
+      "agentic_depth": "Journal of Portfolio Management (10 Aug 2026): 'Fully autonomous use remains rare.'",
+      "funding": "Not applicable.",
+      "traction": "FINOS repo 127 stars, incubating.",
+      "risks": "Correlated behavior from shared foundation models; weak human review.",
+      "founders_or_leads": "Not applicable",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/finos/ai-governance-framework/tree/main/docs/_risks",
+        "https://github.com/goldmansachs/gs-quant/tree/master/.claude/skills",
+        "https://scispace.com/papers/agentic-ai-in-finance-emerging-risks-and-the-regulatory-gap-7r356n8xtxt8"
+      ]
+    },
+    {
+      "name": "Vibe-Trading (HKUDS)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "autonomous researcher plus mandate-bounded live trader",
+      "business_model": "academic open source",
+      "link": "https://github.com/HKUDS/Vibe-Trading",
+      "what": "'Your Personal Trading Agent': research reports, backtests, paper portfolios, and live trades within a user-set mandate the user can halt, via 20 broker connectors (live declared for some, including Alpaca, Binance, eToro, Futu, MT5, OKX, Robinhood, Tiger).",
+      "agentic_depth": "The open-source agent with the widest live-broker reach found.",
+      "funding": "Undisclosed (academic).",
+      "traction": "40.0k stars, 6.5k forks; latest news 11 Dec 2026.",
+      "risks": "The same lab's AI-Trader paper found poor returns and weak risk management for LLM agents; options checks are 'not executable quotes'.",
+      "founders_or_leads": "Data Intelligence Lab, HKU",
+      "founded": "not confirmed in this session",
+      "hq": "Hong Kong",
+      "flags": [],
+      "sources": [
+        "https://github.com/HKUDS/Vibe-Trading",
+        "https://github.com/HKUDS"
+      ]
+    },
+    {
+      "name": "OpenClaw (OpenClaw Foundation)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "general autonomous agent runtime",
+      "business_model": "non-profit; no paid tier, hosted service or token",
+      "link": "https://github.com/openclaw/openclaw",
+      "what": "Open-source assistant that runs on the user's computer, extended by skills and plugins. Not a finance product, but the runtime most exchange and broker skills target (Binance, Bitget, Gate, Public.com, AI-Trader).",
+      "agentic_depth": "Trading autonomy depends on which skills are installed.",
+      "funding": "Non-profit; named donors include Amazon, OpenAI, Red Hat and the University of Michigan; amounts undisclosed.",
+      "traction": "396.0k stars, 83.2k forks.",
+      "risks": "Skill and MCP supply-chain compromise (FINOS ri-26, ri-30).",
+      "founders_or_leads": "Peter Steinberger and community (per README)",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/openclaw/openclaw",
+        "https://github.com/finos/ai-governance-framework/tree/main/docs/_risks"
+      ]
+    },
+    {
+      "name": "Public.com MCP server and agent skills",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "copilot with live execution behind server-side caps",
+      "business_model": "US retail broker",
+      "link": "https://github.com/PublicDotCom/publicdotcom-mcp-server",
+      "what": "MCP server for stocks, options (incl. multi-leg), crypto and event contracts. Before any order it checks operator-set quantity and value caps, runs a preflight estimate and can require confirmation; a read-only flag removes all order tools.",
+      "agentic_depth": "Most explicit server-side order gate found in the segment.",
+      "funding": "Undisclosed (not verified).",
+      "traction": "67 stars; small next to Alpaca.",
+      "risks": "Confirmation can be turned off.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "United States (GitHub org)",
+      "flags": [],
+      "sources": [
+        "https://github.com/PublicDotCom/publicdotcom-mcp-server",
+        "https://github.com/PublicDotCom"
+      ]
+    },
+    {
+      "name": "Gnosis prediction-market agents",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "autonomous trader (research framework)",
+      "business_model": "open source (LGPL-3.0)",
+      "link": "https://github.com/gnosis/prediction-market-agent",
+      "what": "Library of agents for Presagio/Omen, Manifold and Polymarket, plus tooling that benchmarks agents against the market crowd. Deploy path marked deprecated.",
+      "agentic_depth": "Agents place on-chain bets with a configured key.",
+      "funding": "Undisclosed.",
+      "traction": "91 stars; 142 open issues.",
+      "risks": "Small community; deprecated deployment.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/gnosis/prediction-market-agent",
+        "https://github.com/gnosis/prediction-market-agent-tooling"
+      ]
+    },
+    {
+      "name": "GOAT SDK (archived)",
+      "primary_segment": "retail-crypto-prediction",
+      "segments": [
+        "retail-crypto-prediction"
+      ],
+      "group": "verifier-added",
+      "verification": "V",
+      "agentic_depth_tier": "infrastructure (agent wallets and plugins)",
+      "business_model": "open source, Crossmint-sponsored",
+      "link": "https://github.com/goat-sdk/goat",
+      "what": "Crypto agent toolkit that called itself 'the largest agentic finance toolkit'; now a read-only archived snapshot. Its tools table lists about 56 plugins, not the claimed 200+.",
+      "agentic_depth": "Infrastructure.",
+      "funding": "Undisclosed (sponsor Crossmint).",
+      "traction": "1.0k stars; 68 open PRs at freeze.",
+      "risks": "Attrition signal: independent toolkits are being archived while exchange-owned kits keep shipping.",
+      "founders_or_leads": "not confirmed in this session",
+      "founded": "not confirmed in this session",
+      "hq": "not confirmed in this session",
+      "flags": [],
+      "sources": [
+        "https://github.com/goat-sdk/goat"
+      ]
+    }
+  ],
+  "excluded_exists_false": [
+    {
+      "name": "KelAI",
+      "segments": [
+        "agentic-quant-research",
+        "research-copilots"
+      ],
+      "reason": "Verifier marked exists=false in two segments because it could not look the company up (no search, hosts blocked); explicitly 'unchecked, not disproven'. First pass reported a $5M seed (Jul 2026) from FinTech Global, Hedgeweek and the YC page. Re-check before use."
+    },
+    {
+      "name": "Event Horizon Labs",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "reason": "Verifier marked exists=false (could not look it up); 'unchecked, not disproven'. First pass cited a YC page and a Pillar VC profile; no track record or AUM published."
+    },
+    {
+      "name": "Standard Signal",
+      "segments": [
+        "agentic-quant-research"
+      ],
+      "reason": "Verifier marked exists=false (could not look it up); 'unchecked, not disproven'. First pass reported a self-reported Sharpe above 3 that Opalesque (8 Dec 2026) said was not independently verified."
+    }
+  ],
+  "also_tracked_unverified": [
+    {
+      "name": "Auquan",
+      "note": "Credit and risk monitoring agents; $8M total seed (last $4.5M, 29 Oct 2024, Peak XV Surge); Credit Agent 17 Sep 2025",
+      "source": "https://www.businesswire.com/news/home/20250917488931/en"
+    },
+    {
+      "name": "BlackRock (Asimov, Aladdin Copilot)",
+      "note": "Internal 'Asimov' research agent reported by Bloomberg 12 Jun 2025; no usage figures",
+      "source": "https://www.bloomberg.com/news/articles/2025-06-12/blackrock-has-built-an-ai-analyst-asimov-to-scour-filings"
+    },
+    {
+      "name": "Pinegap",
+      "note": "Custom buy-side research agents; $8M Series A led by Stellaris, Aug 2026; claims 1,000+ agents across 100+ customers",
+      "source": "https://yourstory.com/2026/08/pinegap-raises-8-million-in-series-a-led-by-stellaris-venture-partners"
+    },
+    {
+      "name": "Multiplier",
+      "note": "Firm-specific coding-agent 'command centers' for fundamental funds; $6M seed led by Lux, late Aug 2026; live with about six funds",
+      "source": "https://fintech.global/2026/08/27/investors-bet-6m-that-multiplier-can-fix-finance-ai/"
+    },
+    {
+      "name": "Endex",
+      "note": "Excel-native agent; $14M led by the OpenAI Startup Fund, Aug 2025",
+      "source": "https://endex.ai/blog/endex-raises-14m-from-openai-to-automate-financial-work"
+    },
+    {
+      "name": "Itoflow",
+      "note": "$2.5M pre-seed, Aug 2026",
+      "source": "https://tech.eu/2026/08/25/itoflow-lands-25m-to-scale-investment-research-and-portfolio-management/"
+    }
+  ]
+}

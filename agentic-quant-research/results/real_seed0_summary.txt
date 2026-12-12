@@ -1,14 +1,19 @@
 === real_seed0: sp500_5yr | 1259 days x 504 tickers | budget 300 trials/arm | cost 5.0 bps | seed 0 ===
 splits: train 2013-02-08..2015-08-10 (630d), valid 2015-08-11..2016-11-04 (314d), test 2016-11-07..2018-02-07 (315d)
+data caveat: Universe = S&P 500 members as of early 2018, back-filled to 2013: every ticker survived to 2018 (no delistings, no index deletions). Prices are split-adjusted but not dividend-adjusted. Results are an optimistic bound, not tradable performance.
+null world: close-to-close returns permuted across tickers within each date.  LLM proposer in the agentic arm: inactive (no ANTHROPIC_API_KEY / SDK)
 
 A. Best in-sample trial (by TRAIN net Sharpe) and what happened to it
-world arm           N  | SR train  valid   test | PSR(tr) DSR(tr) | best-of-N by luck
-data  random        300 |   1.51  -0.36   0.19 |   0.982   0.174 |   2.18
-data  evolutionary  300 |   1.04   0.09   0.28 |   0.939   0.147 |   1.75
-data  agentic       300 |   1.04   0.09   0.28 |   0.939   0.147 |   1.75
-null  random        300 |   1.28   0.69  -1.22 |   0.967   0.020 |   2.72
-null  evolutionary  300 |   1.23   1.54   0.45 |   0.948   0.040 |   2.54
-null  agentic       300 |   1.23   1.54   0.45 |   0.948   0.040 |   2.54
+   PSR = P[true SR > 0], no correction.  DSR = same after deflating for the N counted trials, with the
+   variance V of trial Sharpes taken (emp) across the ledger's trials, or (null) as 252/days of a
+   zero-skill strategy.  'luck' = expected best-of-N Sharpe when no trial has any skill.
+world arm           N  | SR train  valid   test | PSR(tr) | DSR emp-V  luck | DSR null-V  luck
+data  random        300 |   1.51  -0.36   0.19 |   0.982 |     0.174   2.18 |      0.249   2.00
+data  evolutionary  300 |   1.04   0.09   0.28 |   0.939 |     0.147   1.75 |      0.084   1.97
+data  agentic       300 |   1.04   0.09   0.28 |   0.939 |     0.147   1.75 |      0.084   1.97
+null  random        300 |   1.28   0.69  -1.22 |   0.967 |     0.020   2.72 |      0.153   2.00
+null  evolutionary  300 |   1.23   1.54   0.45 |   0.948 |     0.040   2.54 |      0.170   1.95
+null  agentic       300 |   1.23   1.54   0.45 |   0.948 |     0.040   2.54 |      0.170   1.95
 
 B. Search objective (rank-IC t-stat): best trial and top decile, train -> test
 world arm          | best t: train  valid   test | top-decile mean IC: train    test | rho(train,test) gross SR
@@ -20,13 +25,16 @@ null  evolutionary |          3.45  -0.95  -1.91 |                   0.0055 -0.0
 null  agentic      |          3.45  -0.95  -1.91 |                   0.0055 -0.0040 |  -0.53
 
 C. Selected library on TEST (equal-weight combination, net of costs) and multiple-testing counts
-world arm           k | SR gross    net  [95% CI]        PSR  DSR(cons) IC t | PBO gross/net | train sig raw/BH | test sig BH
-data  random         5 |     0.60  -2.80  [ -4.87, -0.93]  0.001   0.000   1.32 |    0.48   0.04 |        17 /   0 |    0
-data  evolutionary   5 |     0.52  -4.09  [ -6.75, -1.55]  0.000   0.000   0.40 |    0.65   0.00 |        89 /   0 |    0
-data  agentic        0 |       --     --  [    --,    --]     --      --     -- |    0.65   0.00 |        89 /   0 |   --
-null  random         5 |    -0.96 -12.55  [-15.15,-10.21]  0.000   0.000  -1.27 |    0.52   0.01 |        13 /   0 |    0
-null  evolutionary   5 |    -0.72  -8.81  [-10.69, -7.18]  0.000   0.000  -1.87 |    0.61   0.00 |       108 /  91 |    0
-null  agentic        1 |    -0.95  -8.47  [-10.28, -6.75]  0.000   0.000  -1.70 |    0.61   0.00 |       108 /  91 |    0
+   k = factors selected (eff = participation ratio of their correlation matrix).  CI = stationary block
+   bootstrap.  DSR = as if all N trials had been searched on the test window (null V).  PBO = CSCV over the
+   train returns of every trial.  'train sig' = trials with one-sided train IC p <= 5%, raw / after BH.
+world arm           k  eff | SR gross    net  [95% CI]        PSR    DSR   IC t | PBO gross/net | train sig raw/BH | test sig BH
+data  random         5  4.5 |     0.60  -2.80  [ -4.87, -0.93]  0.001  0.000   1.32 |    0.48   0.04 |        17 /   0 |    0
+data  evolutionary   5  1.0 |     0.52  -4.09  [ -6.75, -1.55]  0.000  0.000   0.40 |    0.65   0.00 |        89 /   0 |    0
+data  agentic        0  0.0 |       --     --  [    --,    --]     --     --     -- |    0.65   0.00 |        89 /   0 |   --
+null  random         5  3.8 |    -0.96 -12.55  [-15.15,-10.21]  0.000  0.000  -1.27 |    0.52   0.01 |        13 /   0 |    0
+null  evolutionary   5  1.2 |    -0.72  -8.81  [-10.69, -7.18]  0.000  0.000  -1.87 |    0.61   0.00 |       108 /  91 |    0
+null  agentic        1  1.0 |    -0.95  -8.47  [-10.28, -6.75]  0.000  0.000  -1.70 |    0.61   0.00 |       108 /  91 |    0
 
 D. Textbook factors, no search (data): 0 of 12 significant on test raw, 0 after BH; equal-weight of all: test net SR -2.00 [-3.70, -0.28], gross 0.28
    factor                  | IC t: train  valid   test | net SR: train  valid   test | turnover
@@ -59,4 +67,4 @@ D. Textbook factors, no search (null): 2 of 12 significant on test raw, 0 after 
    momentum_6_1            |        -0.54   0.56   1.82 |          -0.45  -0.07  -1.12 |   0.07
 
 paired arms (evolutionary == agentic trial sequence): data=True, null=True
-runtime 225s
+runtime 236s
